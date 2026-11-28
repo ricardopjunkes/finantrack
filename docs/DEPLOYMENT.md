@@ -84,3 +84,9 @@ Se usar a API diretamente em outro domínio, configure `VITE_API_URL` para a URL
 Recuperação por email depende de uma integração de envio que não foi configurada. PDF usa a impressão nativa do navegador; não há um gerador de arquivos PDF no servidor.
 
 Referências oficiais: [Blueprint Render](https://render.com/docs/blueprint-spec), [Vite na Vercel](https://vercel.com/docs/frameworks/frontend/vite), [rewrites externos](https://vercel.com/docs/routing/rewrites) e [Prisma/PostgreSQL](https://www.prisma.io/docs/v7/prisma-orm/add-to-existing-project/postgresql).
+
+## IA nesta branch
+
+Mantenha AI_ENABLED=false no Render até existir provedor alcançável no ambiente autorizado. O adaptador inicial só aceita Ollama em loopback HTTP; o Ollama do PC não é o localhost de um serviço hospedado. Banco remoto não foi alterado e deploy não foi executado. Novas migrations relacionais são aditivas. pgvector exige ativação administrativa e AI_VECTOR_MODE=pgvector; o modo exato com arrays permanece padrão. Vercel proxy deve continuar encaminhando /api ao backend conforme o gerador existente. Revalide limites de duração e upload do proxy antes de habilitar IA hospedada.
+
+Referências oficiais consultadas: [Render Web Services](https://render.com/docs/web-services), [Vercel rewrites](https://vercel.com/docs/rewrites), [Neon pgvector](https://neon.com/docs/extensions/pgvector). Nada foi contratado.

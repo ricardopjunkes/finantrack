@@ -1,4 +1,4 @@
-# FinanTrack
+# FinanTrack AI
 
 Aplicação de controle financeiro pessoal para portfólio full-stack: organize movimentações, acompanhe metas e limites e transforme seus registros em uma visão financeira clara.
 
@@ -103,7 +103,7 @@ Apenas as duas últimas variáveis pertencem ao frontend. Nunca coloque segredos
 
 ## Modelo e regras de negócio
 
-Users, sessions, categories, transactions, goals, contributions e budgets possuem chaves estrangeiras e índices. As três migrations são aditivas e preservam os registros anteriores.
+Users, sessions, categories, transactions, goals, contributions e budgets possuem chaves estrangeiras e índices. As migrations financeiras e de IA são aditivas e preservam os registros anteriores.
 
 - Valores no banco: Decimal(11,2), positivos para transações/contribuições/limites. Cálculos financeiros e percentuais de orçamento usam centavos inteiros.
 - Datas financeiras: DATE, sem horário. Auditoria/sessões: TIMESTAMPTZ, retornados em UTC.
@@ -176,13 +176,13 @@ npm run db:validate --prefix backend
 npm run db:status --prefix backend
 ```
 
-Backend: 64 testes aprovados, incluindo PostgreSQL real, isolamento de contas, contribuições concorrentes, precisão monetária, orçamento por mês/ano, relatórios e CSV. Frontend: 32 testes aprovados, incluindo formulários, estado, falhas, filtros e gerador de configuração de proxy. Lint e builds aprovados; TypeScript é verificado pelos builds.
+Referência anterior à IA: backend com 64 testes aprovados, incluindo PostgreSQL real, isolamento de contas, contribuições concorrentes, precisão monetária, orçamento por mês/ano, relatórios e CSV. frontend com 32 testes aprovados, incluindo formulários, estado, falhas, filtros e gerador de configuração de proxy. Lint e builds aprovados; TypeScript é verificado pelos builds.
 
-Os testes reais usam banco dedicado e schema aleatório, aplicam as três migrations e removem somente seu próprio schema. Sem TEST_DATABASE_URL, a suíte geral pula os testes reais; test:db exige a conexão separada.
+Os testes reais usam banco dedicado e schema aleatório, aplicam as migrations correspondentes ao seu cenário e removem somente seu próprio schema. Sem TEST_DATABASE_URL, a suíte geral pula os testes reais; test:db exige a conexão separada.
 
 As novas páginas foram conferidas no navegador com a conta já aberta, sem alterar seus registros. O build de produção carregou sem erros/avisos no console; viewport móvel conferida em 390 px. A conferência de gravações foi feita pelos testes HTTP/PostgreSQL e de formulários, sem inserir dados fictícios na sua conta. A impressão/PDF nativa não foi verificada em uma impressora nem como arquivo exportado.
 
-Auditoria npm das dependências de execução: zero vulnerabilidades nos dois projetos. Permanecem avisos moderados conhecidos na cadeia de desenvolvimento do ESLint. Pacotes dos gráficos foram separados; o build do frontend não apresenta mais aviso de chunk acima de 500 kB.
+A auditoria histórica da base estava sem alertas de execução; a consulta atual detectou alertas altos na cadeia Prisma/effect. A sugestão de downgrade incompatível não foi aplicada. Também permanecem avisos moderados na cadeia de desenvolvimento. Pacotes dos gráficos foram separados; o build do frontend não apresenta mais aviso de chunk acima de 500 kB.
 
 ## Publicação e continuidade
 
@@ -195,3 +195,50 @@ Melhorias futuras: recuperação por email com integração configurada, importa
 [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) registra a auditoria e os limites da entrega. Capturas históricas e documentação das fases anteriores estão em docs/.
 
 ![Categorias reais da conta](docs/screenshots/categories-final.png)
+
+
+## FinanTrack AI — assistente local
+
+A branch feature/ai-assistant acrescenta chat por conta, ferramentas somente leitura, documentos/RAG, agente limitado, MCP stdio e workflows n8n. Preserva todas as funcionalidades financeiras anteriores. Os componentes estão implementados; geração com modelo real, pgvector e execução no n8n **ainda não foram validados neste ambiente**. Não foram contratados serviços pagos, feito merge na main nem publicado o projeto.
+
+### Executar IA local
+
+1. Instale dependências: npm ci --prefix backend e npm ci --prefix frontend.
+2. No banco **local/de desenvolvimento autorizado**, aplique as migrations: npm run db:deploy --prefix backend. Nunca use esse comando em produção sem revisar/autorizar a migration.
+3. Instale Ollama pelo site oficial e escolha modelos que suportem tool calling e embeddings. Exemplo de configuração inicial: AI_ENABLED=true, AI_BASE_URL=http://127.0.0.1:11434, AI_MODEL=qwen3:8b, AI_EMBEDDING_MODEL=nomic-embed-text. Baixe os modelos explicitamente com ollama pull qwen3:8b e ollama pull nomic-embed-text. Isso exige internet, disco, RAM e capacidade de processamento locais; nenhum download foi feito automaticamente.
+4. Mantenha o Ollama ativo, execute npm run dev --prefix backend e npm run dev --prefix frontend, entre na conta e abra Assistente IA. A API aceita apenas Ollama em loopback HTTP. OpenAI, Gemini e Anthropic não foram implementados; AIProvider é a interface de substituição futura.
+5. Use a seção Documentos para PDF textual, TXT ou MD. Conversas/documentos ficam no PostgreSQL por usuário. A exclusão de documento remove seus chunks; não apaga respostas históricas que o citaram. Evite conteúdo que não deseja persistir. Não há política automática de retenção ainda.
+
+### Arquitetura
+
+```mermaid
+flowchart LR
+ UI[React: Assistente e documentos] --> API[Express: sessão e CSRF]
+ API --> Agent[Agente: máximo 4 chamadas e 8 ferramentas]
+ Agent --> Ollama[Ollama local: chat e embeddings]
+ Agent --> Tools[Ferramentas somente leitura]
+ Agent --> RAG[Busca semântica com referências]
+ Tools --> Finance[FinanceService e cálculos em centavos]
+ Finance --> DB[(Prisma e PostgreSQL)]
+ RAG --> DB
+ MCP[SDK MCP stdio] --> Tools
+ N8N[n8n com token opt-in] --> Finance
+```
+
+### MCP, n8n e estudo
+
+Na tela Assistente IA, gere token de leitura de sete dias somente se quiser conectar um cliente. Ele é mostrado uma vez, não é armazenado no navegador e pode ser revogado. Inicie MCP com npm run ai:mcp --prefix backend e FT_AI_ACCESS_TOKEN no ambiente privado. Veja [MCP](docs/ai/08-mcp.md) para a configuração do cliente.
+
+Importe os quatro JSONs de [integrations/n8n](integrations/n8n/README.md), configure Bearer Auth e a URL local acessível, rode manualmente e só então ative. Não há envio automático a terceiros. Workflows não foram executados em n8n nesta entrega.
+
+Ordem de estudo: [fundamentos](docs/ai/01-fundamentos-llm.md) → integração → prompts → embeddings → RAG → Function Calling → agentes → MCP → n8n → arquitetura, todos em docs/ai. [PRD](docs/PRD-FINANTRACK-AI.md) e [progresso real](docs/AI-IMPLEMENTATION-STATUS.md).
+
+### Hospedagem e limites
+
+A preparação existente prevê Vercel para frontend/proxy e Render para o backend Node/Prisma. Neon pode hospedar PostgreSQL e pgvector (configuração SQL opcional em docs/ai/05-rag.md). O código existente de deploy permanece preparado e desativado para deploy automático. O Ollama do seu PC **não está acessível por localhost no Render**. Em hospedagem mantenha AI_ENABLED=false até preparar um provedor ou serviço de inferência em ambiente autorizado; não há publicação definitiva funcional da IA. Nenhuma nova credencial é necessária para executar localmente.
+
+Limites: 30 mensagens concluídas/24h por conta, 20 requisições IA/minuto, uma consulta de chat por conta e quatro simultâneas por processo; até 1 MB/50 mil caracteres por documento e 200 chunks por conta. Deploy com múltiplas instâncias requer coordenação compartilhada de concorrência/quota e limiter. Respostas continuam sujeitas a erro e prompt injection não é eliminado; ferramentas não escrevem dados e o backend nunca aceita SQL/userId do modelo. Dados financeiros consultados são apresentados como evidências.
+
+Dependências de IA: SDK MCP oficial (linha v1), pdf-parse, react-markdown. Auditoria npm sinalizou alertas altos na cadeia Prisma/effect preexistente; a sugestão automática envolve downgrade incompatível e não foi aplicada. Consulte os resultados atuais de npm audit antes de publicar. Não afirme que a aplicação foi auditada integralmente.
+
+Validação final desta branch: **77 testes backend e 33 frontend aprovados**, lint e builds aprovados. PDF textual sintético extraído em processo separado; MCP exercitado por stdio real. Embeddings/modelo Ollama reais, pgvector, execução n8n e inspeção visual autenticada permanecem pendentes. Consulte docs/AI-IMPLEMENTATION-STATUS.md.
