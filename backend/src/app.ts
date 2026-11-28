@@ -1,4 +1,5 @@
 import express from 'express';
+import { aiRoutes } from './ai/routes.js';
 import cors from 'cors';
 import type { TransactionRepository } from './repositories/transactionRepository.js';
 import { TransactionService } from './services/transactionService.js';
@@ -84,6 +85,7 @@ export function createApp({
       );
       router(req, res, next);
     });
+    app.use('/api/ai', auth.requireSession, aiRoutes(client));
     app.use('/api', auth.requireSession, financeRoutes(client));
   } else if (repository)
     app.use(

@@ -27,6 +27,7 @@ model User {
   goals        Goal[]
   sessions     Session[]
   budgets      Budget[]
+  aiConversations AiConversation[]
 
   @@map("users")
 }
@@ -120,4 +121,25 @@ model Budget {
   @@unique([userId,categoryId,month,year])
   @@index([userId,year,month])
   @@map("budgets")
+}
+
+model AiConversation {
+ id String @id @default(uuid()) @db.Uuid
+ userId String @db.Uuid
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ title String @db.VarChar(100)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ messages AiMessage[]
+ @@index([userId,createdAt])
+ @@map("ai_conversations")
+}
+model AiMessage {
+ id String @id @default(uuid()) @db.Uuid
+ conversationId String @db.Uuid
+ conversation AiConversation @relation(fields:[conversationId],references:[id],onDelete:Cascade)
+ role String @db.VarChar(10)
+ content String
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ @@index([conversationId,createdAt])
+ @@map("ai_messages")
 }

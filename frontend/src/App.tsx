@@ -6,6 +6,7 @@ import { Budgets } from './pages/Budgets';
 import { Reports } from './pages/Reports';
 import { Categories } from './pages/Categories';
 import { Profile } from './pages/Profile';
+import { Assistant } from './pages/Assistant';
 import { Layout } from './components/Layout';
 import { Dashboard } from './pages/Dashboard';
 import { Transactions } from './pages/Transactions';
@@ -52,6 +53,7 @@ function Pages() {
           <Route path="/goals" element={<Goals />} />
           <Route path="/budgets" element={<Budgets />} />
           <Route path="/reports" element={<Reports />} />
+          <Route path="/assistant" element={<Assistant />} />
           <Route path="/settings" element={<Profile />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/login" element={<Navigate to="/" replace />} />

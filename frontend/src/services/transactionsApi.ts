@@ -13,8 +13,9 @@ export async function apiRequest<T>(
   method = 'GET',
   body?: unknown,
   signal?: AbortSignal,
+  timeoutMs = 10000,
 ): Promise<T> {
-  const timeout = AbortSignal.timeout(10000);
+  const timeout = AbortSignal.timeout(timeoutMs);
   try {
     const response = await fetch(`${baseUrl}${path}`, {
       method,

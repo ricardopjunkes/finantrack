@@ -1204,3 +1204,12 @@ textarea {
     margin-top: 15px;
   }
 }
+
+.ai-chat { padding:clamp(16px,3vw,32px); }
+.ai-controls { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0; }
+.ai-chat select,.ai-chat textarea { max-width:100%; width:100%; padding:12px; background:var(--bg,#101820); color:inherit; border:1px solid #334155; border-radius:8px; }
+.ai-chat textarea { min-height:90px; display:block; margin:12px 0; }
+.ai-messages { display:grid; gap:12px; max-height:55vh; overflow-y:auto; }
+.ai-message { padding:16px; border:1px solid #334155; border-radius:12px; overflow-wrap:anywhere; }
+.ai-message.assistant { border-left:3px solid #10b981; }
+.ai-message pre { overflow:auto; }

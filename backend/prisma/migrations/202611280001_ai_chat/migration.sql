@@ -1,0 +1,4 @@
+CREATE TABLE "ai_conversations" ("id" UUID PRIMARY KEY, "userId" UUID NOT NULL REFERENCES "users"("id") ON DELETE CASCADE, "title" VARCHAR(100) NOT NULL, "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX ON "ai_conversations"("userId","createdAt");
+CREATE TABLE "ai_messages" ("id" UUID PRIMARY KEY, "conversationId" UUID NOT NULL REFERENCES "ai_conversations"("id") ON DELETE CASCADE, "role" VARCHAR(10) NOT NULL CHECK ("role" IN ('user','assistant')), "content" TEXT NOT NULL, "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX ON "ai_messages"("conversationId","createdAt");

@@ -20,6 +20,7 @@ const navigation = [
   { name: 'Metas financeiras', path: '/goals', icon: Target },
   { name: 'Orçamentos', path: '/budgets', icon: Wallet },
   { name: 'Relatórios', path: '/reports', icon: ChartPie },
+  { name: 'Assistente IA', path: '/assistant', icon: Sprout },
 ];
 export function Layout({ children }: { children: ReactNode }) {
   const { user } = useAuth();
