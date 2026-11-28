@@ -1,4 +1,5 @@
 import express from 'express';
+import { integrationRoutes } from './ai/integrations.js';
 import { aiRoutes } from './ai/routes.js';
 import type { AIProvider } from './ai/provider.js';
 import cors from 'cors';
@@ -89,6 +90,7 @@ export function createApp({
       );
       router(req, res, next);
     });
+    app.use('/api/integrations', integrationRoutes(client));
     app.use('/api/ai', auth.requireSession, aiRoutes(client, aiProvider));
     app.use('/api', auth.requireSession, financeRoutes(client));
   } else if (repository)
