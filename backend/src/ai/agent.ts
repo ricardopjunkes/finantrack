@@ -1,10 +1,10 @@
-import type { AIProvider, Message } from './provider.js';
+import type { AIProvider, Message, Tool } from './provider.js';
 import { financialTools } from './tools.js';
 import { AppError } from '../utils/AppError.js';
-export async function runAgent(provider:AIProvider,messages:Message[],execute:(name:string,args:unknown)=>Promise<unknown>){
+export async function runAgent(provider:AIProvider,messages:Message[],execute:(name:string,args:unknown)=>Promise<unknown>, tools:Tool[]=financialTools){
   const evidence:{tool:string;result:unknown}[]=[];
   for(let step=0;step<4;step++){
-    const answer=await provider.chat(messages,financialTools);
+    const answer=await provider.chat(messages,tools);
     messages.push(answer);
     if(!answer.tool_calls?.length)return {content:answer.content,evidence};
     for(const call of answer.tool_calls){

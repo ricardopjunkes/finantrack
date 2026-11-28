@@ -1,0 +1,4 @@
+CREATE TABLE "ai_documents" ("id" UUID PRIMARY KEY,"userId" UUID NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,"name" VARCHAR(120) NOT NULL,"model" VARCHAR(150) NOT NULL,"createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX ON "ai_documents"("userId");
+CREATE TABLE "ai_chunks" ("id" UUID PRIMARY KEY,"documentId" UUID NOT NULL REFERENCES "ai_documents"("id") ON DELETE CASCADE,"content" TEXT NOT NULL,"embedding" DOUBLE PRECISION[] NOT NULL);
+CREATE INDEX ON "ai_chunks"("documentId");

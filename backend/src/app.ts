@@ -1,5 +1,6 @@
 import express from 'express';
 import { aiRoutes } from './ai/routes.js';
+import type { AIProvider } from './ai/provider.js';
 import cors from 'cors';
 import type { TransactionRepository } from './repositories/transactionRepository.js';
 import { TransactionService } from './services/transactionService.js';
@@ -14,6 +15,7 @@ import { PrismaTransactionRepository } from './repositories/prismaTransactionRep
 import { categoryRoutes } from './routes/categories.js';
 import { financeRoutes } from './routes/finance.js';
 type Options = {
+  aiProvider?: AIProvider;
   repository?: TransactionRepository;
   client?: PrismaClient;
   production?: boolean;
@@ -24,6 +26,7 @@ type Options = {
   trustProxyHops?: number;
 };
 export function createApp({
+  aiProvider,
   repository,
   client,
   production = false,
@@ -60,6 +63,7 @@ export function createApp({
       credentials: true,
     }),
   );
+  app.use('/api/ai/documents', express.json({ limit: '1500kb' }));
   app.use(express.json({ limit: '16kb' }));
   app.get('/api/health', async (_req, res) => {
     try {
@@ -85,7 +89,7 @@ export function createApp({
       );
       router(req, res, next);
     });
-    app.use('/api/ai', auth.requireSession, aiRoutes(client));
+    app.use('/api/ai', auth.requireSession, aiRoutes(client, aiProvider));
     app.use('/api', auth.requireSession, financeRoutes(client));
   } else if (repository)
     app.use(
