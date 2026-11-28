@@ -2,6 +2,8 @@ import { ingest, retrieve, searchTool } from './rag.js';
 import { financialTools } from './tools.js';
 import { runAgent } from './agent.js';
 import { runFinancialTool } from './tools.js';
+import { randomBytes } from 'node:crypto';
+import { tokenHash } from './access.js';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
@@ -19,6 +21,9 @@ export function aiRoutes(db: PrismaClient, provider: AIProvider = new OllamaProv
     if(!row)throw new AppError(404,'NOT_FOUND','Conversa não encontrada.');
     res.json({data:row});
   });
+  router.get('/access-tokens',async(_req,res)=>res.json({data:await db.aiAccessToken.findMany({where:{userId:identity(res).user.id},select:{id:true,expiresAt:true,createdAt:true}})}));
+  router.post('/access-tokens',async(_req,res)=>{const token=randomBytes(32).toString('hex');const row=await db.aiAccessToken.create({data:{userId:identity(res).user.id,tokenHash:tokenHash(token),expiresAt:new Date(Date.now()+7*86400000)},select:{id:true,expiresAt:true}});res.status(201).json({data:{...row,token}});});
+  router.delete('/access-tokens/:id',async(req,res)=>{await db.aiAccessToken.deleteMany({where:{id:z.uuid().parse(req.params.id),userId:identity(res).user.id}});res.status(204).end();});
   router.get('/documents',async(_req,res)=>res.json({data:await db.aiDocument.findMany({where:{userId:identity(res).user.id},select:{id:true,name:true,createdAt:true},orderBy:{createdAt:'desc'}})}));
   router.post('/documents',async(req,res)=>res.status(201).json({data:await ingest(db,identity(res).user.id,provider,req.body)}));
   router.delete('/documents/:id',async(req,res)=>{const result=await db.aiDocument.deleteMany({where:{id:z.uuid().parse(req.params.id),userId:identity(res).user.id}});if(!result.count)throw new AppError(404,'NOT_FOUND','Documento não encontrado.');res.status(204).end();});

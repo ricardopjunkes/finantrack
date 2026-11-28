@@ -29,6 +29,7 @@ model User {
   budgets      Budget[]
   aiConversations AiConversation[]
   aiDocuments AiDocument[]
+  aiAccessTokens AiAccessToken[]
 
   @@map("users")
 }
@@ -164,4 +165,15 @@ model AiChunk {
  embedding Float[]
  @@index([documentId])
  @@map("ai_chunks")
+}
+
+model AiAccessToken {
+ id String @id @default(uuid()) @db.Uuid
+ userId String @db.Uuid
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ tokenHash String @unique @db.VarChar(64)
+ expiresAt DateTime @db.Timestamptz(3)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ @@index([userId])
+ @@map("ai_access_tokens")
 }

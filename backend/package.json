@@ -24,7 +24,8 @@
     "db:local:stop": "powershell -NoProfile -File scripts/database-local.ps1 -Action stop",
     "db:local:status": "powershell -NoProfile -File scripts/database-local.ps1 -Action status",
     "test:db": "node scripts/test-db.mjs",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "ai:mcp": "tsx src/ai/mcp.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
