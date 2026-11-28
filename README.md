@@ -242,3 +242,9 @@ Limites: 30 mensagens concluídas/24h por conta, 20 requisições IA/minuto, uma
 Dependências de IA: SDK MCP oficial (linha v1), pdf-parse, react-markdown. Auditoria npm sinalizou alertas altos na cadeia Prisma/effect preexistente; a sugestão automática envolve downgrade incompatível e não foi aplicada. Consulte os resultados atuais de npm audit antes de publicar. Não afirme que a aplicação foi auditada integralmente.
 
 Validação final desta branch: **77 testes backend e 33 frontend aprovados**, lint e builds aprovados. PDF textual sintético extraído em processo separado; MCP exercitado por stdio real. Embeddings/modelo Ollama reais, pgvector, execução n8n e inspeção visual autenticada permanecem pendentes. Consulte docs/AI-IMPLEMENTATION-STATUS.md.
+
+
+## Validação local com Ollama — 28/11/2026
+Ollama 0.40.19 instalado pelo pacote oficial no Windows. Modelos qwen3:8b e nomic-embed-text baixados. GPU RTX 2060 reconhecida com 6 GB de VRAM. Chat real respondeu; embeddings reais produziram dois vetores finitos de 768 dimensões. O agente usando AIProvider real completou duas chamadas ao modelo e uma chamada a ferramenta em aproximadamente 25 segundos, com dados inteiramente sintéticos. Contexto ajustado para 4096 e thinking desativado para esse hardware. Build e lint backend aprovados após o ajuste. backend/.env configurado localmente e não versionado. Nenhum dado financeiro real foi utilizado nessa verificação.
+
+Ainda pendentes: execução de RAG completo com documentos reais escolhidos pelo usuário, pgvector opcional, workflows em n8n e inspeção autenticada da interface. A instalação local não configura esses serviços automaticamente. O Ollama consome RAM/VRAM enquanto carrega modelos; a primeira resposta pode demorar.

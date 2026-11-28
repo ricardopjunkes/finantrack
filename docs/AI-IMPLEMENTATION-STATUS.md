@@ -14,3 +14,9 @@ Fase 8: 77 testes backend e 33 frontend aprovados; lint e builds dos dois projet
 Pendências externas: instalar Ollama e baixar os modelos, executar chat e embeddings reais; instalar/ativar pgvector e verificar o caminho opcional (Neon documenta compatibilidade, não provisionado); importar e executar workflows em n8n; conferir visualmente a interface em navegador autenticado. Teste frontend automatizado verifica Markdown seguro e histórico, mas não substitui inspeção visual. Auditoria npm aponta alertas na cadeia Prisma/effect que exigem revisão antes de publicação. Não houve contratação, deploy ou merge.
 
 Para habilitar localmente: instalar Ollama pelo site oficial; executar ollama pull qwen3:8b e ollama pull nomic-embed-text; iniciar Ollama; definir AI_ENABLED=true no backend/.env; iniciar API e frontend pelos comandos do README. Esses downloads consomem disco/RAM e não foram executados automaticamente.
+
+
+## Validação local com Ollama — 28/11/2026
+Ollama 0.40.19 instalado pelo pacote oficial no Windows. Modelos qwen3:8b e nomic-embed-text baixados. GPU RTX 2060 reconhecida com 6 GB de VRAM. Chat real respondeu; embeddings reais produziram dois vetores finitos de 768 dimensões. O agente usando AIProvider real completou duas chamadas ao modelo e uma chamada a ferramenta em aproximadamente 25 segundos, com dados inteiramente sintéticos. Contexto ajustado para 4096 e thinking desativado para esse hardware. Build e lint backend aprovados após o ajuste. backend/.env configurado localmente e não versionado. Nenhum dado financeiro real foi utilizado nessa verificação.
+
+Ainda pendentes: execução de RAG completo com documentos reais escolhidos pelo usuário, pgvector opcional, workflows em n8n e inspeção autenticada da interface. A instalação local não configura esses serviços automaticamente. O Ollama consome RAM/VRAM enquanto carrega modelos; a primeira resposta pode demorar.

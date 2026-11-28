@@ -85,7 +85,8 @@ export class OllamaProvider implements AIProvider {
       messages,
       tools,
       stream: false,
-      options: { temperature: 0, num_predict: 1500, num_ctx: 16384 },
+      think: false,
+      options: { temperature: 0, num_predict: 1500, num_ctx: 4096 },
     });
     const parsed = z.object({ message }).safeParse(data);
     if (!parsed.success)
