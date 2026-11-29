@@ -10,7 +10,7 @@ Branch feature/ai-assistant. A implementação anterior foi preservada; esta eta
 | pgvector + Ollama | verify:pgvector passou com qwen2.5:3b e nomic-embed-text real, 768 dimensões, consulta parametrizada, filtros de usuário/modelo, RAG e isolamento. PGVECTOR-VALIDATION.json. |
 | PDF real | verify:pdf passou com dummy.pdf público do W3C: extração em processo filho, upload autenticado, embeddings reais, recuperação pgvector, geração com fonte e exclusão. PDF-REAL-VALIDATION.json. Sem documentos financeiros pessoais. |
 | n8n | Versão 2.49.8 instalada isoladamente. Quatro workflows executados por CLI real contra Express/PostgreSQL: semanal, mensal anterior, orçamento e metas. Valores e alerta near em 85% verificados. Health e HTML do editor responderam 200 após inicialização; instância de verificação encerrada. N8N-VALIDATION.json. Agendamentos originais inativos. |
-| IA em nuvem | Adaptador Gemini REST implementado: chat, Function Calling e embeddings; autorização administrativa, chave privada e consentimento por operação. Quatro testes de contrato com mocks; nenhuma inferência remota real sem chave autorizada. |
+| IA em nuvem | Gemini real aprovado com gemini-3.1-flash-lite: geração, ferramentas/agente, embeddings 768, RAG e isolamento sintético. GEMINI-REAL-VALIDATION.json. |
 | Backend | 81 testes aprovados, sem testes pulados; inclui PostgreSQL e isolamento de contas, sessão/CSRF e MCP stdio. Lint e build aprovados. Prisma validate aprovado, seis migrations locais atualizadas. |
 | Frontend | 33 testes aprovados; lint e build aprovados. Interface preservada, com consentimento adicional quando o backend informa provedor remoto. |
 | Materiais | Dez guias revisados, índice de estudo, PRD, arquitetura, README e comparação de hospedagem atualizados. |
@@ -27,12 +27,12 @@ O n8n foi executado com Manual Trigger em cópias de validação. Não foi demon
 
 ## Pendências reais
 
-- Neon: aplicar o SQL opcional e testar numa branch de desenvolvimento autorizada; a documentação oficial confirma suporte, mas não foi feita alteração/conexão em produção.
-- Gemini: fornecer uma chave de projeto gratuito autorizado e executar inferência, Function Calling, embeddings e RAG reais no provedor escolhido. Sem isso, o adaptador é validado apenas por contrato com mocks. Verificar condições de uso de dados e cotas antes de ativar; não habilitar faturamento.
+- Neon ai-test concluído: pgvector 0.8.7, TLS, filtros de conta/dimensão e cosseno aprovados com rollback. Produção continua sem alteração; qualquer ativação nela exige autorização.
+- Gemini real concluído com dados sintéticos. Antes de publicar, confirmar no painel Google o free tier/faturamento da conta e condições de dados; não houve ativação de billing nem contratação.
 - n8n pessoal: criar a conta local pelo editor, salvar um token revogável do usuário no cofre, ajustar URL e decidir se/quando ativar os quatro agendamentos.
 - Produção: deploy e smoke tests Vercel/Render/Neon dependem de autorização. Limiter/concorrência compartilhados e política de retenção continuam melhorias para múltiplas instâncias.
-- Revisão de dependências: alertas anteriores na cadeia Prisma/effect e transitivas precisam de análise antes de publicação; não foi aplicado downgrade incompatível.
-- Inspeção visual autenticada da nova autorização remota continua pendente; testes React não substituem essa inspeção.
+- Dependências FinanTrack corrigidas: npm audit completo retornou zero alertas no backend/frontend. Runtime n8n isolado tem alertas altos/críticos e permanece bloqueado para produção.
+- Inspeção visual autenticada concluída numa prévia com banco descartável: bloqueio sem consentimento e resposta real após autorização. Texto do provedor corrigido e captura salva.
 
 ## Reproduzir
 
@@ -53,3 +53,6 @@ npm run verify:n8n --prefix backend
 ```
 
 Não use credenciais de produção nos verificadores. Nunca versione .env, environment.json, tokens ou logs locais.
+
+## Encerramento das pendências
+Nesta continuação foram executados o teste real Gemini, dois cenários pgvector na branch Neon ai-test, quatro testes de contrato cloud e um teste de renderização do assistente, lint dos dois projetos e builds. A suíte completa de 81/33 é a referência da etapa anterior e não foi repetida. Leia docs/PRODUCTION-AI-READINESS.md para os gates restantes e a auditoria n8n.

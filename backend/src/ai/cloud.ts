@@ -103,7 +103,7 @@ export class GeminiProvider implements AIProvider {
       })
       .safeParse(
         await this.call(
-          process.env.GEMINI_CHAT_MODEL || 'gemini-2.5-flash-lite',
+          process.env.GEMINI_CHAT_MODEL || 'gemini-3.1-flash-lite',
           'generateContent',
           {
             systemInstruction: {

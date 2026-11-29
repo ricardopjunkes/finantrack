@@ -10,14 +10,17 @@ import { createPrismaClient } from '../src/database/client.js';
 import { createApp } from '../src/app.js';
 import { retrieve } from '../src/ai/rag.js';
 import { OllamaProvider } from '../src/ai/provider.js';
+import { GeminiProvider } from '../src/ai/cloud.js';
 import { runAgent } from '../src/ai/agent.js';
 import { runFinancialTool } from '../src/ai/tools.js';
 const url = process.env.TEST_DATABASE_URL;
 const schema = 'ai_test_' + randomUUID().replaceAll('-', '');
 describe.runIf(Boolean(url))(
-  process.env.RUN_OLLAMA_REAL === 'true'
-    ? 'IA com PostgreSQL isolado e Ollama real'
-    : 'IA com PostgreSQL isolado e provedor mock',
+  process.env.RUN_GEMINI_REAL === 'true'
+    ? 'IA com PostgreSQL isolado e Gemini real'
+    : process.env.RUN_OLLAMA_REAL === 'true'
+      ? 'IA com PostgreSQL isolado e Ollama real'
+      : 'IA com PostgreSQL isolado e provedor mock',
   () => {
     let pool: pg.Pool,
       db: ReturnType<typeof createPrismaClient>,
@@ -30,10 +33,15 @@ describe.runIf(Boolean(url))(
         content: 'Resposta sintética de teste.',
       })),
     };
-    const real = process.env.RUN_OLLAMA_REAL === 'true';
+    const cloudReal = process.env.RUN_GEMINI_REAL === 'true';
+    const real = cloudReal || process.env.RUN_OLLAMA_REAL === 'true';
     const publicPdf = process.env.VERIFY_PUBLIC_PDF === 'true';
     const expectedDocument = publicPdf ? 'w3c-dummy.pdf' : 'a.txt';
-    const provider = real ? new OllamaProvider() : mockProvider;
+    const provider = cloudReal
+      ? new GeminiProvider()
+      : real
+        ? new OllamaProvider()
+        : mockProvider;
     beforeAll(async () => {
       if (
         !url ||
@@ -202,7 +210,7 @@ describe.runIf(Boolean(url))(
           .post('/api/ai/chat')
           .set('Origin', origin)
           .set('X-CSRF-Token', csrfA)
-          .send({ message: 'Olá teste' })
+          .send({ message: 'Olá teste', remoteConsent: cloudReal })
           .expect(200);
         await b
           .get('/api/ai/conversations/' + chat.body.data.conversationId)
@@ -220,6 +228,7 @@ describe.runIf(Boolean(url))(
           .set('X-CSRF-Token', csrfA)
           .send({
             name: expectedDocument,
+            remoteConsent: cloudReal,
             base64: (publicPdf
               ? await readFile('.local-postgres/verification/w3c-dummy.pdf')
               : Buffer.from('Texto sintético do documento A')
@@ -232,6 +241,7 @@ describe.runIf(Boolean(url))(
           .set('X-CSRF-Token', csrfB)
           .send({
             name: 'b.txt',
+            remoteConsent: cloudReal,
             base64: Buffer.from('Texto sintético do documento B').toString(
               'base64',
             ),
@@ -349,16 +359,20 @@ describe.runIf(Boolean(url))(
         if (real)
           await writeFile(
             '../docs/ai/' +
-              (publicPdf
-                ? 'PDF-REAL-VALIDATION.json'
-                : process.env.AI_VECTOR_MODE === 'pgvector'
-                  ? 'PGVECTOR-VALIDATION.json'
-                  : 'OLLAMA-REAL-VALIDATION.json'),
+              (cloudReal
+                ? 'GEMINI-REAL-VALIDATION.json'
+                : publicPdf
+                  ? 'PDF-REAL-VALIDATION.json'
+                  : process.env.AI_VECTOR_MODE === 'pgvector'
+                    ? 'PGVECTOR-VALIDATION.json'
+                    : 'OLLAMA-REAL-VALIDATION.json'),
             JSON.stringify(
               {
                 verifiedAt: new Date().toISOString(),
-                model: process.env.AI_MODEL,
-                embeddingModel: process.env.AI_EMBEDDING_MODEL,
+                model: cloudReal
+                  ? process.env.GEMINI_CHAT_MODEL || 'gemini-3.1-flash-lite'
+                  : process.env.AI_MODEL,
+                embeddingModel: provider.embeddingModel,
                 dimensions: 768,
                 checks: {
                   backendCommunication: true,

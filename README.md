@@ -246,7 +246,9 @@ Os quatro workflows foram executados em n8n 2.49.8 local com API/PostgreSQL de t
 
 Frontend Vercel, backend Render e banco Neon permanecem com a configuração existente. O localhost do Render não alcança o Ollama do PC. Foi implementado adaptador REST Gemini para produção, sem SDK adicional; exige `AI_PROVIDER=gemini`, `AI_ENABLED=true`, `AI_ALLOW_REMOTE=true` e `GEMINI_API_KEY` privada no backend, além de consentimento do usuário antes de chat/upload.
 
-A inferência Gemini foi testada com mocks de contrato, **sem chamada real à nuvem**: não há chave autorizada. Confira modelos/cotas gratuitos e condições de uso de dados antes de habilitar. Não ative faturamento. Comparação das alternativas e instruções: [nuvem e hospedagem](docs/ai/11-cloud-and-deployment.md). Ativação de pgvector no Neon e deploy dependem de autorização; o SQL opcional não integra as migrations automáticas.
+Gemini foi validado com inferência real usando gemini-3.1-flash-lite e gemini-embedding-001: geração, Function Calling, agente, RAG e isolamento, apenas com dados sintéticos. O modelo inicial 2.5 Flash-Lite retornou 404. Use `npm run verify:gemini --prefix backend` para reproduzir. A documentação oferece free tier para o modelo selecionado; o faturamento da conta não foi inspecionado nem alterado. Não ative faturamento. Comparação e preparação: [nuvem e hospedagem](docs/ai/11-cloud-and-deployment.md).
+
+O pgvector 0.8.7 também passou na branch Neon ai-test explicitamente autorizada, com TLS validado, dados temporários e rollback. Reproduza somente nessa conexão com `npm run verify:neon --prefix backend`. Produção continua intocada; o SQL opcional não integra as migrations automáticas.
 
 ### MCP, segurança e estudo
 
@@ -256,4 +258,4 @@ Limites: 30 mensagens concluídas/24h por conta, 20 requisições IA/minuto, um 
 
 Os dez guias em [docs/ai](docs/ai/01-fundamentos-llm.md) cobrem LLM, API, prompts, embeddings, RAG, Function Calling, agentes, MCP, automações e arquitetura. Complementos: [PRD](docs/PRD-FINANTRACK-AI.md), [hospedagem](docs/ai/11-cloud-and-deployment.md) e [resultados e pendências](docs/AI-IMPLEMENTATION-STATUS.md).
 
-A auditoria anterior encontrou alertas na cadeia Prisma/effect; não foi aplicado downgrade incompatível. Confira `npm audit` antes de publicação. O n8n é instalado isoladamente, sem alterar dependências do backend.
+A revisão atual corrigiu effect e typescript-eslint sem downgrade do Prisma: npm audit completo retornou zero alertas no backend e frontend. O runtime n8n isolado 2.49.8 ainda tem alertas transitivos altos/críticos e está bloqueado para produção. Detalhes e gates de publicação: [preparação](docs/PRODUCTION-AI-READINESS.md). Não houve push, merge ou deploy.

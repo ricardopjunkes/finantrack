@@ -1,0 +1,26 @@
+{
+  "verifiedAt": "2026-11-29T00:57:40.941Z",
+  "model": "gemini-3.1-flash-lite",
+  "embeddingModel": "gemini/gemini-embedding-001",
+  "dimensions": 768,
+  "checks": {
+    "backendCommunication": true,
+    "generation": true,
+    "functionCalling": true,
+    "financialAgent": true,
+    "realEmbeddings": true,
+    "semanticRetrieval": true,
+    "ragGeneration": true,
+    "publicPdf": false,
+    "vectorMode": "pgvector",
+    "documentHttp": true,
+    "userIsolation": true,
+    "conversationIsolation": true,
+    "cascadeDeletion": true
+  },
+  "syntheticDataOnly": true,
+  "syntheticFinancialDataOnly": true,
+  "documentSource": "synthetic text fixture",
+  "database": "dedicated test database / disposable schema",
+  "billing": "No billing configuration changed; account tier not independently inspected"
+}

@@ -14,7 +14,7 @@ Ollama mantém o identificador de embeddings existente para preservar documentos
 | Opção | Gratuidade e limites | Adequação ao projeto |
 |---|---|---|
 | Ollama no PC | Sem API paga; usa RAM, GPU, disco e energia locais | Implementado e validado com qwen2.5:3b e nomic-embed-text. O localhost do PC não é o do Render. |
-| Gemini Developer API | Modelos específicos têm free tier com cotas e condições de uso de dados | Adaptador implementado; precisa de chave de projeto gratuito e consentimento. Testado com mocks, sem chamada real externa. |
+| Gemini Developer API | Modelos específicos têm free tier com cotas e condições de uso de dados | Validado com gemini-3.1-flash-lite e gemini-embedding-001 reais, Function Calling, RAG e isolamento sintético. Chave privada e consentimento obrigatórios. Faturamento da conta não foi inspecionado. |
 | Cloudflare Workers AI | Alocação gratuita limitada; plano pago pode cobrar excedentes | Alternativa viável, requer adaptador próprio e avaliação do modelo/tools. Não implementada nem contratada. |
 | OpenRouter :free | Catálogo e limites variam; não usar roteamento auto que possa escolher modelo pago | Alternativa futura; adaptador e contrato de embeddings não implementados. |
 | Hugging Face Inference Providers | Créditos, elegibilidade e cobrança variam; documentação atual não garante inferência gratuita permanente | Não adotado como base gratuita garantida. |
@@ -27,3 +27,6 @@ Preservar o proxy Vercel → Express, cookies/CSRF e FRONTEND_ORIGINS exata. Neo
 
 ## Estudo e exercícios
 Arquivos: backend/src/ai/cloud.ts, provider.ts, routes.ts; frontend/src/components/AIConsent.tsx; testes cloud.test.ts. Compare os contratos Ollama e Gemini, explique por que preservar metadados de Function Calling, teste bloqueio sem consentimento e discuta quando a gratuidade não atende aos requisitos de privacidade. Diferencie teste de contrato com mock de inferência real.
+
+## Validação complementar
+Gemini 2.5 Flash-Lite retornou 404 durante a execução; o default agora é gemini-3.1-flash-lite, com free tier descrito na [tabela oficial](https://aistudio.google.com/docs/pricing#gemini-3.1-flash-lite). Não há fallback automático entre modelos nem ativação de cobrança. O relatório GEMINI-REAL-VALIDATION.json registra inferência real; NEON-PGVECTOR-VALIDATION.json registra somente a branch ai-test autorizada, com rollback. Checklist e bloqueios atuais: [preparação para produção](../PRODUCTION-AI-READINESS.md).

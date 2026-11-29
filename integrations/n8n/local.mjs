@@ -15,6 +15,10 @@ require("dotenv").config({
 export const root = path.dirname(fileURLToPath(import.meta.url));
 export const cli = path.join(root, ".runtime/node_modules/n8n/bin/n8n");
 export async function localEnvironment() {
+  if (process.env.NODE_ENV === "production")
+    throw new Error(
+      "Runtime n8n local bloqueado em produção: existem alertas de dependências pendentes.",
+    );
   const folder = path.join(root, ".local");
   await mkdir(folder, { recursive: true });
   const filename = path.join(folder, "environment.json");

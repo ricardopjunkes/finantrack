@@ -1,0 +1,68 @@
+{
+  "verifiedAt": "2026-11-29T01:08:11.993Z",
+  "backend": {
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "effectOverride": "3.22.1",
+    "typescriptEslint": "8.74.0"
+  },
+  "frontend": {
+    "audit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "typescriptEslint": "8.74.0"
+  },
+  "n8n": {
+    "version": "2.49.8",
+    "latestRegistryVersion": "2.49.8",
+    "audit": {
+      "info": 0,
+      "low": 2,
+      "moderate": 44,
+      "high": 70,
+      "critical": 30,
+      "total": 146
+    },
+    "status": "blocked for production; isolated local dependency tree, schedules inactive; no automatic forced downgrade"
+  },
+  "credentials": {
+    "envIgnored": true,
+    "keyAbsentFromTrackedFiles": true,
+    "keyAbsentFromFrontendBuild": true,
+    "valuesLogged": false,
+    "neonConnectionAndPasswordChecked": true,
+    "secretOccurrencesInSource": 0,
+    "secretOccurrencesInFrontendBuild": 0
+  },
+  "tests": {
+    "geminiReal": true,
+    "neonAiTest": true,
+    "backendBuild": true,
+    "prismaValidate": true,
+    "backendLint": true,
+    "frontendLint": true,
+    "cloudContractTests": 4,
+    "assistantRenderTest": 1,
+    "visualRemoteConsent": {
+      "defaultUnchecked": true,
+      "blockedWithoutConsent": true,
+      "syntheticResponseWithConsent": true,
+      "providerLabelCorrected": true
+    },
+    "temporaryUiSchemasRemoved": 2,
+    "frontendBuild": true,
+    "n8nProductionGuard": true
+  },
+  "productionChanged": false
+}

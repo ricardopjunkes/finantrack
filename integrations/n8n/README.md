@@ -1,5 +1,7 @@
 # n8n — automações locais opt-in
 
+**Publicação bloqueada:** a revisão atual encontrou alertas transitivos altos/críticos no runtime isolado 2.49.8. O wrapper recusa NODE_ENV=production. Não exponha essa instalação na internet; veja [revisão e gates](../../docs/PRODUCTION-AI-READINESS.md). Os quatro workflows já validados permanecem inativos.
+
 Os quatro workflows foram executados em n8n 2.49.8, consultando uma API Express com PostgreSQL e contas sintéticas: relatório semanal, resumo do mês anterior, alerta de orçamento e acompanhamento de metas. O relatório está em [N8N-VALIDATION.json](../../docs/ai/N8N-VALIDATION.json). Os arquivos originais continuam inativos. Não há envio a email, Telegram ou terceiros.
 
 ## Instalação isolada

@@ -87,6 +87,6 @@ Referências oficiais: [Blueprint Render](https://render.com/docs/blueprint-spec
 
 ## IA nesta branch
 
-Mantenha AI_ENABLED=false no Render até existir provedor alcançável no ambiente autorizado. O adaptador inicial só aceita Ollama em loopback HTTP; o Ollama do PC não é o localhost de um serviço hospedado. Banco remoto não foi alterado e deploy não foi executado. Novas migrations relacionais são aditivas. pgvector exige ativação administrativa e AI_VECTOR_MODE=pgvector; o modo exato com arrays permanece padrão. Vercel proxy deve continuar encaminhando /api ao backend conforme o gerador existente. Revalide limites de duração e upload do proxy antes de habilitar IA hospedada.
+Mantenha AI_ENABLED=false no Render até a publicação autorizada. Ollama permanece local; o adaptador Gemini remoto foi validado com gemini-3.1-flash-lite, consentimento explícito e chave privada somente no backend. pgvector passou na branch Neon ai-test; produção não foi alterada. Use a conexão de produção aprovada somente após revisar o SQL opcional e as migrations. Vercel proxy deve continuar encaminhando /api ao backend conforme o gerador existente. Revalide limites de duração, cookies, CSRF e upload no ambiente hospedado. Configurações e bloqueios: [preparação para produção](PRODUCTION-AI-READINESS.md).
 
 Referências oficiais consultadas: [Render Web Services](https://render.com/docs/web-services), [Vercel rewrites](https://vercel.com/docs/rewrites), [Neon pgvector](https://neon.com/docs/extensions/pgvector). Nada foi contratado.

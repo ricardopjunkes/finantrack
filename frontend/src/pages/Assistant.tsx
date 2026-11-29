@@ -62,7 +62,10 @@ export function Assistant() {
         <AIConsent {...consent} />
         <p>
           Análises informativas com dados da sua conta. IA pode errar; confira
-          as fontes. O modelo inicial é local e precisa ser configurado.
+          as fontes.{' '}
+          {consent.remote
+            ? 'Provedor remoto: Gemini. O envio exige a autorização acima.'
+            : 'O modelo inicial é local e precisa ser configurado.'}
         </p>
         <div className="ai-controls">
           <button

@@ -1,0 +1,16 @@
+{
+  "verifiedAt": "2026-11-29T01:07:32.244Z",
+  "branch": "ai-test",
+  "branchIdentity": "connection supplied and branch explicitly confirmed by user",
+  "extensionVersion": "0.8.7",
+  "tlsVerified": true,
+  "syntheticDataOnly": true,
+  "checks": {
+    "arrayCast": true,
+    "cosineOperator": true,
+    "ownerFilter": true,
+    "dimensionsFilter": true,
+    "transactionRolledBack": true
+  },
+  "productionUnchanged": true
+}

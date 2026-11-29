@@ -29,7 +29,9 @@
     "verify:ollama": "node scripts/verify-ollama.mjs",
     "verify:pdf": "node scripts/verify-public-pdf.mjs",
     "verify:pgvector": "node scripts/verify-pgvector.mjs",
-    "verify:n8n": "tsx scripts/verify-n8n.ts"
+    "verify:n8n": "tsx scripts/verify-n8n.ts",
+    "verify:gemini": "node scripts/verify-gemini.mjs",
+    "verify:neon": "node scripts/verify-neon-pgvector.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -61,7 +63,12 @@
     "supertest": "^7.1.0",
     "tsx": "^4.20.0",
     "typescript": "~5.9.3",
-    "typescript-eslint": "^8.72.1",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
   }
 }
