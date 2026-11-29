@@ -197,60 +197,63 @@ Melhorias futuras: recuperação por email com integração configurada, importa
 ![Categorias reais da conta](docs/screenshots/categories-final.png)
 
 
-## FinanTrack AI — assistente local
+## FinanTrack AI — local e nuvem
 
-A branch feature/ai-assistant acrescenta chat por conta, ferramentas somente leitura, documentos/RAG, agente limitado, MCP stdio e workflows n8n. Preserva todas as funcionalidades financeiras anteriores. Os componentes estão implementados; geração com modelo real, pgvector e execução no n8n **ainda não foram validados neste ambiente**. Não foram contratados serviços pagos, feito merge na main nem publicado o projeto.
+Chat e documentos por conta, RAG, oito ferramentas financeiras somente leitura, MCP stdio e quatro workflows n8n. As funcionalidades financeiras anteriores foram preservadas. Não houve contratação, deploy, merge na main ou alteração do banco de produção nesta etapa.
 
-### Executar IA local
+### Executar localmente
 
-1. Instale dependências: npm ci --prefix backend e npm ci --prefix frontend.
-2. No banco **local/de desenvolvimento autorizado**, aplique as migrations: npm run db:deploy --prefix backend. Nunca use esse comando em produção sem revisar/autorizar a migration.
-3. Instale Ollama pelo site oficial e escolha modelos que suportem tool calling e embeddings. Exemplo de configuração inicial: AI_ENABLED=true, AI_BASE_URL=http://127.0.0.1:11434, AI_MODEL=qwen2.5:3b, AI_EMBEDDING_MODEL=nomic-embed-text. Baixe os modelos explicitamente com ollama pull qwen2.5:3b e ollama pull nomic-embed-text. Isso exige internet, disco, RAM e capacidade de processamento locais; nenhum download foi feito automaticamente.
-4. Mantenha o Ollama ativo, execute npm run dev --prefix backend e npm run dev --prefix frontend, entre na conta e abra Assistente IA. A API aceita apenas Ollama em loopback HTTP. OpenAI, Gemini e Anthropic não foram implementados; AIProvider é a interface de substituição futura.
-5. Use a seção Documentos para PDF textual, TXT ou MD. Conversas/documentos ficam no PostgreSQL por usuário. A exclusão de documento remove seus chunks; não apaga respostas históricas que o citaram. Evite conteúdo que não deseja persistir. Não há política automática de retenção ainda.
+1. Instale dependências com `npm ci --prefix backend` e `npm ci --prefix frontend`.
+2. Configure `backend/.env` conforme `backend/.env.example`. Use PostgreSQL local/desenvolvimento; aplique as migrations com `npm run db:deploy --prefix backend` somente nesse ambiente autorizado.
+3. Mantenha Ollama ativo com `qwen2.5:3b` e `nomic-embed-text`. Configure `AI_ENABLED=true`, `AI_PROVIDER=ollama`, `AI_BASE_URL=http://127.0.0.1:11434`, `AI_MODEL=qwen2.5:3b` e `AI_EMBEDDING_MODEL=nomic-embed-text`. Contexto 4096 prioriza RTX 2060/16 GB.
+4. Execute `npm run dev --prefix backend` e `npm run dev --prefix frontend`. Entre na conta e abra Assistente IA. Documentos aceita PDF textual, TXT e MD. PDFs digitalizados precisam de OCR externo; OCR não foi implementado.
+5. pgvector é opcional: veja [guia RAG](docs/ai/05-rag.md). Neste PC, a extensão 0.8.7 foi instalada no PostgreSQL 18 e habilitada nos bancos locais; `AI_VECTOR_MODE=pgvector` foi configurado. `exact` continua alternativa sem extensão, usando embeddings reais no PostgreSQL.
+
+Conversas e chunks persistem no PostgreSQL por usuário. Excluir documento remove seus chunks, mas preserva respostas históricas. Mudanças de provedor não reindexam documentos automaticamente.
 
 ### Arquitetura
 
 ```mermaid
 flowchart LR
- UI[React: Assistente e documentos] --> API[Express: sessão e CSRF]
- API --> Agent[Agente: máximo 4 chamadas e 8 ferramentas]
- Agent --> Ollama[Ollama local: chat e embeddings]
+ UI[React: chat e documentos] --> API[Express: sessão e CSRF]
+ API --> Agent[Agente: até 4 chamadas e 8 ferramentas]
+ Agent --> Provider[Ollama local ou Gemini autorizado]
  Agent --> Tools[Ferramentas somente leitura]
- Agent --> RAG[Busca semântica com referências]
- Tools --> Finance[FinanceService e cálculos em centavos]
+ Agent --> RAG[Busca semântica com fontes]
+ Tools --> Finance[FinanceService: cálculos em centavos]
  Finance --> DB[(Prisma e PostgreSQL)]
  RAG --> DB
- MCP[SDK MCP stdio] --> Tools
- N8N[n8n com token opt-in] --> Finance
+ MCP[MCP stdio] --> Tools
+ N8N[n8n: token de leitura] --> Finance
 ```
 
-### MCP, n8n e estudo
+### Verificações reais
 
-Na tela Assistente IA, gere token de leitura de sete dias somente se quiser conectar um cliente. Ele é mostrado uma vez, não é armazenado no navegador e pode ser revogado. Inicie MCP com npm run ai:mcp --prefix backend e FT_AI_ACCESS_TOKEN no ambiente privado. Veja [MCP](docs/ai/08-mcp.md) para a configuração do cliente.
+Use um `TEST_DATABASE_URL` local dedicado, diferente do banco da aplicação. Os verificadores criam schemas temporários e removem somente seus próprios dados. Relatórios em `docs/ai/*VALIDATION.json`.
 
-Importe os quatro JSONs de [integrations/n8n](integrations/n8n/README.md), configure Bearer Auth e a URL local acessível, rode manualmente e só então ative. Não há envio automático a terceiros. Workflows não foram executados em n8n nesta entrega.
+```powershell
+npm run verify:ollama --prefix backend
+npm run verify:pgvector --prefix backend
+npm run verify:pdf --prefix backend
+npm run verify:n8n --prefix backend
+```
 
-Ordem de estudo: [fundamentos](docs/ai/01-fundamentos-llm.md) → integração → prompts → embeddings → RAG → Function Calling → agentes → MCP → n8n → arquitetura, todos em docs/ai. [PRD](docs/PRD-FINANTRACK-AI.md) e [progresso real](docs/AI-IMPLEMENTATION-STATUS.md).
+Ollama, Function Calling, agente, embeddings de 768 dimensões, RAG, isolamento entre contas e exclusão foram exercitados com inferência real. O verificador PDF baixa o arquivo público W3C dummy.pdf e passa pela extração em processo separado, upload HTTP, recuperação pgvector e geração. Dados financeiros são sintéticos. Isso não valida OCR nem todos os formatos de extratos bancários.
 
-### Hospedagem e limites
+Os quatro workflows foram executados em n8n 2.49.8 local com API/PostgreSQL de testes. Agendamentos continuam inativos e nenhum dado foi enviado a terceiros. Veja [instalação e credenciais n8n](integrations/n8n/README.md). MCP real por stdio também é verificado na suíte de banco.
 
-A preparação existente prevê Vercel para frontend/proxy e Render para o backend Node/Prisma. Neon pode hospedar PostgreSQL e pgvector (configuração SQL opcional em docs/ai/05-rag.md). O código existente de deploy permanece preparado e desativado para deploy automático. O Ollama do seu PC **não está acessível por localhost no Render**. Em hospedagem mantenha AI_ENABLED=false até preparar um provedor ou serviço de inferência em ambiente autorizado; não há publicação definitiva funcional da IA. Nenhuma nova credencial é necessária para executar localmente.
+### Produção e gratuidade
 
-Limites: 30 mensagens concluídas/24h por conta, 20 requisições IA/minuto, uma consulta de chat por conta e quatro simultâneas por processo; até 1 MB/50 mil caracteres por documento e 200 chunks por conta. Deploy com múltiplas instâncias requer coordenação compartilhada de concorrência/quota e limiter. Respostas continuam sujeitas a erro e prompt injection não é eliminado; ferramentas não escrevem dados e o backend nunca aceita SQL/userId do modelo. Dados financeiros consultados são apresentados como evidências.
+Frontend Vercel, backend Render e banco Neon permanecem com a configuração existente. O localhost do Render não alcança o Ollama do PC. Foi implementado adaptador REST Gemini para produção, sem SDK adicional; exige `AI_PROVIDER=gemini`, `AI_ENABLED=true`, `AI_ALLOW_REMOTE=true` e `GEMINI_API_KEY` privada no backend, além de consentimento do usuário antes de chat/upload.
 
-Dependências de IA: SDK MCP oficial (linha v1), pdf-parse, react-markdown. Auditoria npm sinalizou alertas altos na cadeia Prisma/effect preexistente; a sugestão automática envolve downgrade incompatível e não foi aplicada. Consulte os resultados atuais de npm audit antes de publicar. Não afirme que a aplicação foi auditada integralmente.
+A inferência Gemini foi testada com mocks de contrato, **sem chamada real à nuvem**: não há chave autorizada. Confira modelos/cotas gratuitos e condições de uso de dados antes de habilitar. Não ative faturamento. Comparação das alternativas e instruções: [nuvem e hospedagem](docs/ai/11-cloud-and-deployment.md). Ativação de pgvector no Neon e deploy dependem de autorização; o SQL opcional não integra as migrations automáticas.
 
-Validação final desta branch: **77 testes backend e 33 frontend aprovados**, lint e builds aprovados. PDF textual sintético extraído em processo separado; MCP exercitado por stdio real. Embeddings/modelo Ollama reais, pgvector, execução n8n e inspeção visual autenticada permanecem pendentes. Consulte docs/AI-IMPLEMENTATION-STATUS.md.
+### MCP, segurança e estudo
 
+Gere um token revogável de sete dias na seção de integrações do assistente, apenas se necessário. Configure-o no ambiente privado do cliente MCP (`npm run ai:mcp --prefix backend`) ou no cofre Bearer Auth do n8n. Nunca exporte credenciais junto aos workflows.
 
-## Validação local com Ollama — 28/11/2026
-Ollama 0.40.19 instalado pelo pacote oficial no Windows. Modelos qwen3:8b e nomic-embed-text baixados. GPU RTX 2060 reconhecida com 6 GB de VRAM. Chat real respondeu; embeddings reais produziram dois vetores finitos de 768 dimensões. O agente usando AIProvider real completou duas chamadas ao modelo e uma chamada a ferramenta em aproximadamente 25 segundos, com dados inteiramente sintéticos. Contexto ajustado para 4096 e thinking desativado para esse hardware. Build e lint backend aprovados após o ajuste. backend/.env configurado localmente e não versionado. Nenhum dado financeiro real foi utilizado nessa verificação.
+Limites: 30 mensagens concluídas/24h por conta, 20 requisições IA/minuto, um chat por conta e quatro simultâneos por processo; documento de até 1 MB/50 mil caracteres e 200 chunks por conta. Há filtragem de usuário em consultas e documentos, sessão/CSRF e ferramentas sem escrita. Múltiplas instâncias precisam de limiter/coordenação compartilhados. Prompt injection e alucinação continuam limitações dos modelos. Não há retenção automática de conversas.
 
-Ainda pendentes: execução de RAG completo com documentos reais escolhidos pelo usuário, pgvector opcional, workflows em n8n e inspeção autenticada da interface. A instalação local não configura esses serviços automaticamente. O Ollama consome RAM/VRAM enquanto carrega modelos; a primeira resposta pode demorar.
+Os dez guias em [docs/ai](docs/ai/01-fundamentos-llm.md) cobrem LLM, API, prompts, embeddings, RAG, Function Calling, agentes, MCP, automações e arquitetura. Complementos: [PRD](docs/PRD-FINANTRACK-AI.md), [hospedagem](docs/ai/11-cloud-and-deployment.md) e [resultados e pendências](docs/AI-IMPLEMENTATION-STATUS.md).
 
-
-## Ollama real: qwen2.5:3b
-Validação repetível com npm run verify:ollama --prefix backend. Usa o Ollama instalado, sem mocks do provedor, e exige TEST_DATABASE_URL local, dedicado e diferente do banco da aplicação. Cria e remove somente seu schema temporário; não usa dados financeiros reais. Resultado: comunicação, geração, Function Calling, agente com cálculo de 12,34 em fixture, embeddings de 768 dimensões, recuperação/RAG, consulta HTTP de documentos e isolamento entre duas contas aprovados. Modelo configurado: qwen2.5:3b (Ollama confirmou capacidade tools); qwen3:8b permanece alternativa instalada, sem necessidade de fallback neste teste. Contexto de 4096 prioriza RTX 2060/16 GB. Thinking é desabilitado apenas para qwen3; não é enviado ao qwen2.5.
-
-O modo vetorial continua exact (arrays PostgreSQL/cosseno); pgvector e workflows em uma instância n8n continuam pendentes. Não houve uso de API paga nem alteração de banco de produção. Consulte docs/ai/OLLAMA-REAL-VALIDATION.json para o registro da execução atual.
+A auditoria anterior encontrou alertas na cadeia Prisma/effect; não foi aplicado downgrade incompatível. Confira `npm audit` antes de publicação. O n8n é instalado isoladamente, sem alterar dependências do backend.

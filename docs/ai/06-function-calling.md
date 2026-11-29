@@ -4,7 +4,7 @@
 O modelo propõe nome e argumentos; o backend decide se são permitidos, valida e executa. O modelo não recebe acesso direto a SQL nem escolhe userId.
 
 ## Implementação no FinanTrack
-Arquivo: [backend/src/ai/tools.ts](../../backend/src/ai/tools.ts). É código implementado; a geração real depende de Ollama e modelos locais instalados. Testes automatizados usam dados sintéticos e mocks, sem finanças reais.
+Arquivo: [backend/src/ai/tools.ts](../../backend/src/ai/tools.ts). A suíte usa mocks para decisões determinísticas e verificadores separados para inferência Ollama real. Os testes financeiros usam contas sintéticas, sem dados pessoais. Consulte o relatório de progresso para distinguir o que foi executado de preparação para produção.
 
 Fluxo: tool_calls → Zod → serviço restrito à sessão → JSON → mensagem tool.
 

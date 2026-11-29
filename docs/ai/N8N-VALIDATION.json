@@ -1,0 +1,51 @@
+{
+  "verifiedAt": "2026-11-29T00:44:04.933Z",
+  "syntheticDataOnly": true,
+  "activeSchedules": false,
+  "results": [
+    {
+      "workflow": "weekly-report",
+      "executed": true,
+      "outputValidated": true
+    },
+    {
+      "workflow": "monthly-summary",
+      "executed": true,
+      "outputValidated": true
+    },
+    {
+      "workflow": "budget-alert",
+      "executed": true,
+      "outputValidated": true
+    },
+    {
+      "workflow": "goals-followup",
+      "executed": true,
+      "outputValidated": true
+    }
+  ],
+  "hits": [
+    {
+      "path": "/financial-report?from=2026-11-21&to=2026-11-27",
+      "status": 200
+    },
+    {
+      "path": "/financial-report?from=2026-10-01&to=2026-10-31",
+      "status": 200
+    },
+    {
+      "path": "/budget-status?month=11&year=2026",
+      "status": 200
+    },
+    {
+      "path": "/goals",
+      "status": 200
+    }
+  ],
+  "runtimeVersion": "2.49.8",
+  "editorSmokeTest": {
+    "healthHttpStatus": 200,
+    "editorHttpStatus": 200,
+    "temporaryInstanceStopped": true
+  }
+}

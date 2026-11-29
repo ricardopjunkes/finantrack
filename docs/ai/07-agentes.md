@@ -4,7 +4,7 @@
 Um agente alterna decisão e observação em múltiplas etapas. Aqui não há framework: loop explícito, quatro chamadas, oito ferramentas, concorrência e quota. Não faz movimentações.
 
 ## Implementação no FinanTrack
-Arquivo: [backend/src/ai/agent.ts](../../backend/src/ai/agent.ts). É código implementado; a geração real depende de Ollama e modelos locais instalados. Testes automatizados usam dados sintéticos e mocks, sem finanças reais.
+Arquivo: [backend/src/ai/agent.ts](../../backend/src/ai/agent.ts). A suíte usa mocks para decisões determinísticas e verificadores separados para inferência Ollama real. Os testes financeiros usam contas sintéticas, sem dados pessoais. Consulte o relatório de progresso para distinguir o que foi executado de preparação para produção.
 
 Fluxo: Decidir → consultar → observar → decidir novamente → responder ou interromper por limite.
 

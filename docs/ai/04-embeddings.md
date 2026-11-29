@@ -4,7 +4,7 @@
 Vetores representam relações semânticas. Proximidade não é verdade nem valor monetário. Modelo e dimensão precisam coincidir; se mudar modelo, reimporte os documentos.
 
 ## Implementação no FinanTrack
-Arquivo: [backend/src/ai/rag.ts](../../backend/src/ai/rag.ts). É código implementado; a geração real depende de Ollama e modelos locais instalados. Testes automatizados usam dados sintéticos e mocks, sem finanças reais.
+Arquivo: [backend/src/ai/rag.ts](../../backend/src/ai/rag.ts). A suíte usa mocks para decisões determinísticas e verificadores separados para inferência Ollama real. Os testes financeiros usam contas sintéticas, sem dados pessoais. Consulte o relatório de progresso para distinguir o que foi executado de preparação para produção.
 
 Fluxo: Texto → /api/embed → Float[] PostgreSQL → cosseno.
 
@@ -35,3 +35,7 @@ Busca vetorial é busca por palavra? Não; depende das representações do model
 
 ## Verificação e limites
 Veja [estado real](../AI-IMPLEMENTATION-STATUS.md), [PRD](../PRD-FINANTRACK-AI.md) e os testes em backend/tests/ai*.test.ts, rag.test.ts e mcp.test.ts. Prompts não eliminam alucinações; nunca use o texto gerado como autorização de escrita.
+
+
+## Evolução da implementação
+Consulte [configuração híbrida](11-cloud-and-deployment.md) e o relatório de progresso para a distinção entre caminhos realmente executados e testes com mocks. Gemini utiliza namespace próprio para embeddings e exige consentimento antes de transferir dados. As ferramentas financeiras e o isolamento por usuário permanecem compartilhados. Os scripts verify:pdf, verify:pgvector e verify:n8n permitem reproduzir as verificações adicionais em ambientes locais isolados.

@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-11-29T00:12:36.831Z",
+  "verifiedAt": "2026-11-29T00:19:33.009Z",
   "model": "qwen2.5:3b",
   "embeddingModel": "nomic-embed-text",
   "dimensions": 768,
@@ -11,6 +11,8 @@
     "realEmbeddings": true,
     "semanticRetrieval": true,
     "ragGeneration": true,
+    "publicPdf": true,
+    "vectorMode": "exact",
     "documentHttp": true,
     "userIsolation": true,
     "conversationIsolation": true,

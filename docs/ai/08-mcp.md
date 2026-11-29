@@ -4,7 +4,7 @@
 MCP padroniza discovery e tool calls entre clientes e servidores. Não é a rota REST /ai/chat. Usamos SDK oficial v1.32.2, compatível com o transporte stdio implementado.
 
 ## Implementação no FinanTrack
-Arquivo: [backend/src/ai/mcp-server.ts](../../backend/src/ai/mcp-server.ts). É código implementado; a geração real depende de Ollama e modelos locais instalados. Testes automatizados usam dados sintéticos e mocks, sem finanças reais.
+Arquivo: [backend/src/ai/mcp-server.ts](../../backend/src/ai/mcp-server.ts). A suíte usa mocks para decisões determinísticas e verificadores separados para inferência Ollama real. Os testes financeiros usam contas sintéticas, sem dados pessoais. Consulte o relatório de progresso para distinguir o que foi executado de preparação para produção.
 
 Fluxo: Cliente MCP → stdio → token dedicado → catálogo → FinanceService → resultado MCP.
 

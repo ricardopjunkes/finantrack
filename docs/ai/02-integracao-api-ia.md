@@ -1,10 +1,10 @@
 # Integração com API de IA
 
 ## Conceito e utilidade
-AIProvider é a fronteira substituível. Ollama usa HTTP local, sem chave comercial. OpenAI, Gemini e Anthropic são alternativas futuras: não foram implementadas nem contratadas.
+AIProvider é a fronteira substituível. Ollama usa HTTP local, sem chave comercial. Gemini agora possui adaptador REST opcional em cloud.ts, validado com mocks e sem chave configurada. OpenAI e Anthropic continuam alternativas não implementadas.
 
 ## Implementação no FinanTrack
-Arquivo: [backend/src/ai/provider.ts](../../backend/src/ai/provider.ts). É código implementado; a geração real depende de Ollama e modelos locais instalados. Testes automatizados usam dados sintéticos e mocks, sem finanças reais.
+Arquivo: [backend/src/ai/provider.ts](../../backend/src/ai/provider.ts). A suíte usa mocks para decisões determinísticas e verificadores separados para inferência Ollama real. Os testes financeiros usam contas sintéticas, sem dados pessoais. Consulte o relatório de progresso para distinguir o que foi executado de preparação para produção.
 
 Fluxo: Express autenticado → AIProvider → /api/chat ou /api/embed.
 

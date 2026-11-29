@@ -1,0 +1,25 @@
+{
+  "verifiedAt": "2026-11-29T00:38:33.141Z",
+  "model": "qwen2.5:3b",
+  "embeddingModel": "nomic-embed-text",
+  "dimensions": 768,
+  "checks": {
+    "backendCommunication": true,
+    "generation": true,
+    "functionCalling": true,
+    "financialAgent": true,
+    "realEmbeddings": true,
+    "semanticRetrieval": true,
+    "ragGeneration": true,
+    "publicPdf": true,
+    "vectorMode": "pgvector",
+    "documentHttp": true,
+    "userIsolation": true,
+    "conversationIsolation": true,
+    "cascadeDeletion": true
+  },
+  "syntheticDataOnly": false,
+  "database": "dedicated test database / disposable schema",
+  "syntheticFinancialDataOnly": true,
+  "documentSource": "W3C public dummy.pdf (textual PDF, no personal financial data)"
+}

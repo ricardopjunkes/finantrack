@@ -4,7 +4,7 @@
 Instruções de sistema definem papel, idioma, limites e confiança. Conteúdo recuperado é dado não confiável. O bloqueio de ferramentas de escrita e autorização são controles mais fortes que uma frase no prompt.
 
 ## Implementação no FinanTrack
-Arquivo: [backend/src/ai/routes.ts](../../backend/src/ai/routes.ts). É código implementado; a geração real depende de Ollama e modelos locais instalados. Testes automatizados usam dados sintéticos e mocks, sem finanças reais.
+Arquivo: [backend/src/ai/routes.ts](../../backend/src/ai/routes.ts). A suíte usa mocks para decisões determinísticas e verificadores separados para inferência Ollama real. Os testes financeiros usam contas sintéticas, sem dados pessoais. Consulte o relatório de progresso para distinguir o que foi executado de preparação para produção.
 
 Fluxo: Sistema + histórico limitado + pergunta → ferramentas autorizadas → evidência → resposta.
 

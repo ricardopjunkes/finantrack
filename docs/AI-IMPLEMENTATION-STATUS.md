@@ -1,30 +1,55 @@
-# FinanTrack AI — estado real
+# FinanTrack AI — estado real em 28/11/2026
 
-Fase 1: auditoria, PRD e arquitetura concluídos. Referência: 64 testes backend e 32 frontend; builds aprovados. Branch feature/ai-assistant. Ollama e pgvector não detectados localmente. Nenhuma credencial paga solicitada, nenhum deploy ou mudança em banco de produção.
-Fase 2: provedor Ollama substituível, chat persistido e UI implementados. Builds aprovados; 64 testes backend e 32 frontend aprovados. Geração real não executada: Ollama/modelos ausentes. Auditoria aponta alertas altos na cadeia Prisma/effect já existente; não aplicada sugestão de downgrade incompatível.
-Fase 3: oito ferramentas financeiras somente leitura e function calling implementados. 70 testes backend e 32 frontend aprovados; builds aprovados. Testes de IA usam mocks, nunca dados reais.
-Fase 4: upload PDF/TXT/MD, extração PDF em processo filho isolado limitado, chunking, embeddings e busca cosseno implementados. 74 testes backend e 32 frontend; builds aprovados. pgvector opcional por configuração; caminho local usa arrays PostgreSQL, sem simular embeddings. Ollama e pgvector reais ainda pendentes.
-Fase 5: agente limitado a quatro chamadas/oito ferramentas, concorrência por conta e global, quota de mensagens e rastros somente com contagens/duração. 74 testes backend e 32 frontend; builds aprovados. Modelo real continua não configurado.
-Fase 6: MCP SDK oficial v1.32.2, transporte stdio, oito ferramentas compartilhadas, token dedicado expirável/revogável somente leitura. Discovery e chamada testados com cliente e transporte in-memory oficiais. 75 testes backend e 32 frontend; builds aprovados. Cliente externo stdio ainda não configurado.
-Fase 7: endpoints read-only com Bearer dedicado e quatro workflows n8n exportáveis, inativos, sem envio externo. 75 testes backend e 32 frontend; builds aprovados. Workflows não executados em n8n; exigem importação, credencial e validação manual.
+Branch feature/ai-assistant. A implementação anterior foi preservada; esta etapa acrescentou validação pgvector/PDF/n8n e seleção local/nuvem. Não houve contratação, deploy, merge na main ou alteração do banco Neon de produção.
 
-## Revisão final
-Fase 8: 77 testes backend e 33 frontend aprovados; lint e builds dos dois projetos aprovados. Extração de PDF textual sintético verificada em processo filho separado após falha nativa no worker Windows. MCP verificado também por stdio real com SDK e PostgreSQL de testes. Testes de RAG verificaram persistência, recuperação por cosseno, exclusão em cascata e isolamento entre duas contas; embeddings nesses testes usam mock explícito. Três migrations aditivas aplicadas somente ao PostgreSQL local, após verificar host local. Nenhum banco de produção foi alterado.
+## Resultados executados
 
-Pendências externas: instalar Ollama e baixar os modelos, executar chat e embeddings reais; instalar/ativar pgvector e verificar o caminho opcional (Neon documenta compatibilidade, não provisionado); importar e executar workflows em n8n; conferir visualmente a interface em navegador autenticado. Teste frontend automatizado verifica Markdown seguro e histórico, mas não substitui inspeção visual. Auditoria npm aponta alertas na cadeia Prisma/effect que exigem revisão antes de publicação. Não houve contratação, deploy ou merge.
+| Área | Resultado e evidência |
+|---|---|
+| PostgreSQL local | PostgreSQL 18, extensão pgvector 0.8.7 compilada e instalada no Windows; habilitada nos bancos locais finantrack e finantrack_test. AI_VECTOR_MODE=pgvector no .env local preservado e ignorado. |
+| pgvector + Ollama | verify:pgvector passou com qwen2.5:3b e nomic-embed-text real, 768 dimensões, consulta parametrizada, filtros de usuário/modelo, RAG e isolamento. PGVECTOR-VALIDATION.json. |
+| PDF real | verify:pdf passou com dummy.pdf público do W3C: extração em processo filho, upload autenticado, embeddings reais, recuperação pgvector, geração com fonte e exclusão. PDF-REAL-VALIDATION.json. Sem documentos financeiros pessoais. |
+| n8n | Versão 2.49.8 instalada isoladamente. Quatro workflows executados por CLI real contra Express/PostgreSQL: semanal, mensal anterior, orçamento e metas. Valores e alerta near em 85% verificados. Health e HTML do editor responderam 200 após inicialização; instância de verificação encerrada. N8N-VALIDATION.json. Agendamentos originais inativos. |
+| IA em nuvem | Adaptador Gemini REST implementado: chat, Function Calling e embeddings; autorização administrativa, chave privada e consentimento por operação. Quatro testes de contrato com mocks; nenhuma inferência remota real sem chave autorizada. |
+| Backend | 81 testes aprovados, sem testes pulados; inclui PostgreSQL e isolamento de contas, sessão/CSRF e MCP stdio. Lint e build aprovados. Prisma validate aprovado, seis migrations locais atualizadas. |
+| Frontend | 33 testes aprovados; lint e build aprovados. Interface preservada, com consentimento adicional quando o backend informa provedor remoto. |
+| Materiais | Dez guias revisados, índice de estudo, PRD, arquitetura, README e comparação de hospedagem atualizados. |
 
-Para habilitar localmente: instalar Ollama pelo site oficial; executar ollama pull qwen3:8b e ollama pull nomic-embed-text; iniciar Ollama; definir AI_ENABLED=true no backend/.env; iniciar API e frontend pelos comandos do README. Esses downloads consomem disco/RAM e não foram executados automaticamente.
+Os relatórios JSON usam timestamps UTC; a execução desta etapa ocorreu em 28/11 no fuso America/Sao_Paulo. Contas/transações dos verificadores são sintéticas. O PDF é público e textual. Schemas temporários da aplicação foram removidos; o schema próprio do n8n permanece para uso local.
 
+## Limites observados nos testes
 
-## Validação local com Ollama — 28/11/2026
-Ollama 0.40.19 instalado pelo pacote oficial no Windows. Modelos qwen3:8b e nomic-embed-text baixados. GPU RTX 2060 reconhecida com 6 GB de VRAM. Chat real respondeu; embeddings reais produziram dois vetores finitos de 768 dimensões. O agente usando AIProvider real completou duas chamadas ao modelo e uma chamada a ferramenta em aproximadamente 25 segundos, com dados inteiramente sintéticos. Contexto ajustado para 4096 e thinking desativado para esse hardware. Build e lint backend aprovados após o ajuste. backend/.env configurado localmente e não versionado. Nenhum dado financeiro real foi utilizado nessa verificação.
+O modelo pode parafrasear o texto e variar a forma da citação. Uma execução falhou por exigir a frase literal completa na resposta, embora a extração e a fonte estivessem corretas. A checagem preserva a frase literal no trecho extraído e exige conteúdo relevante + referência na geração. A execução final passou. O backend mantém também evidências estruturadas, sem depender somente da citação escrita pelo modelo.
 
-Ainda pendentes: execução de RAG completo com documentos reais escolhidos pelo usuário, pgvector opcional, workflows em n8n e inspeção autenticada da interface. A instalação local não configura esses serviços automaticamente. O Ollama consome RAM/VRAM enquanto carrega modelos; a primeira resposta pode demorar.
+O pgvector atual usa casts dos arrays existentes e busca exata, sem índice HNSW/IVFFlat. Isso preserva os dados e atende ao limite de 200 chunks por conta; corpus maior exige avaliação de índice e migração própria. PDF digitalizado/OCR e compatibilidade com todos os formatos bancários não foram demonstrados.
 
+O n8n foi executado com Manual Trigger em cópias de validação. Não foi demonstrado disparo de agendamento ao longo de dias, nem notificação para terceiros. O aviso sobre Python runner ausente não impediu o Code node JavaScript. A configuração local não equivale a uma instalação n8n pronta para internet.
 
-## Ollama real: qwen2.5:3b
-Validação repetível com npm run verify:ollama --prefix backend. Usa o Ollama instalado, sem mocks do provedor, e exige TEST_DATABASE_URL local, dedicado e diferente do banco da aplicação. Cria e remove somente seu schema temporário; não usa dados financeiros reais. Resultado: comunicação, geração, Function Calling, agente com cálculo de 12,34 em fixture, embeddings de 768 dimensões, recuperação/RAG, consulta HTTP de documentos e isolamento entre duas contas aprovados. Modelo configurado: qwen2.5:3b (Ollama confirmou capacidade tools); qwen3:8b permanece alternativa instalada, sem necessidade de fallback neste teste. Contexto de 4096 prioriza RTX 2060/16 GB. Thinking é desabilitado apenas para qwen3; não é enviado ao qwen2.5.
+## Pendências reais
 
-O modo vetorial continua exact (arrays PostgreSQL/cosseno); pgvector e workflows em uma instância n8n continuam pendentes. Não houve uso de API paga nem alteração de banco de produção. Consulte docs/ai/OLLAMA-REAL-VALIDATION.json para o registro da execução atual.
+- Neon: aplicar o SQL opcional e testar numa branch de desenvolvimento autorizada; a documentação oficial confirma suporte, mas não foi feita alteração/conexão em produção.
+- Gemini: fornecer uma chave de projeto gratuito autorizado e executar inferência, Function Calling, embeddings e RAG reais no provedor escolhido. Sem isso, o adaptador é validado apenas por contrato com mocks. Verificar condições de uso de dados e cotas antes de ativar; não habilitar faturamento.
+- n8n pessoal: criar a conta local pelo editor, salvar um token revogável do usuário no cofre, ajustar URL e decidir se/quando ativar os quatro agendamentos.
+- Produção: deploy e smoke tests Vercel/Render/Neon dependem de autorização. Limiter/concorrência compartilhados e política de retenção continuam melhorias para múltiplas instâncias.
+- Revisão de dependências: alertas anteriores na cadeia Prisma/effect e transitivas precisam de análise antes de publicação; não foi aplicado downgrade incompatível.
+- Inspeção visual autenticada da nova autorização remota continua pendente; testes React não substituem essa inspeção.
 
-Observação da validação rigorosa: o qwen2.5:3b devolveu o valor sintético correto e o nome/conteúdo do documento. Omitiu o identificador doc: solicitado no prompt em uma execução. Por isso a aplicação mantém as referências estruturadas das ferramentas nas evidências anexadas pelo backend; não depende só da citação escrita pelo modelo. O teste real verifica nome da fonte e conteúdo, além da consulta isolada.
+## Reproduzir
+
+Siga README.md e integrations/n8n/README.md. Com PostgreSQL de testes, Ollama e modelos ativos:
+
+```powershell
+npm test --prefix backend
+npm run lint --prefix backend
+npm run build --prefix backend
+npm test --prefix frontend
+npm run lint --prefix frontend
+npm run build --prefix frontend
+npm run db:validate --prefix backend
+npm run db:status --prefix backend
+npm run verify:pgvector --prefix backend
+npm run verify:pdf --prefix backend
+npm run verify:n8n --prefix backend
+```
+
+Não use credenciais de produção nos verificadores. Nunca versione .env, environment.json, tokens ou logs locais.
