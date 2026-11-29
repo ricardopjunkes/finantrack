@@ -81,11 +81,13 @@ export class OllamaProvider implements AIProvider {
   }
   async chat(messages: Message[], tools?: Tool[]): Promise<Message> {
     const data = await this.call('/api/chat', {
-      model: process.env.AI_MODEL || 'qwen3:8b',
+      model: process.env.AI_MODEL || 'qwen2.5:3b',
       messages,
       tools,
       stream: false,
-      think: false,
+      ...((process.env.AI_MODEL || '').startsWith('qwen3')
+        ? { think: false }
+        : {}),
       options: { temperature: 0, num_predict: 1500, num_ctx: 4096 },
     });
     const parsed = z.object({ message }).safeParse(data);

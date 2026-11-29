@@ -25,7 +25,8 @@
     "db:local:status": "powershell -NoProfile -File scripts/database-local.ps1 -Action status",
     "test:db": "node scripts/test-db.mjs",
     "postinstall": "prisma generate",
-    "ai:mcp": "tsx src/ai/mcp.ts"
+    "ai:mcp": "tsx src/ai/mcp.ts",
+    "verify:ollama": "node scripts/verify-ollama.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

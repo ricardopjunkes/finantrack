@@ -1,0 +1,21 @@
+{
+  "verifiedAt": "2026-11-29T00:12:36.831Z",
+  "model": "qwen2.5:3b",
+  "embeddingModel": "nomic-embed-text",
+  "dimensions": 768,
+  "checks": {
+    "backendCommunication": true,
+    "generation": true,
+    "functionCalling": true,
+    "financialAgent": true,
+    "realEmbeddings": true,
+    "semanticRetrieval": true,
+    "ragGeneration": true,
+    "documentHttp": true,
+    "userIsolation": true,
+    "conversationIsolation": true,
+    "cascadeDeletion": true
+  },
+  "syntheticDataOnly": true,
+  "database": "dedicated test database / disposable schema"
+}
