@@ -28,3 +28,6 @@ Não há conflito Git identificado. A aceitação dessas limitações e a autori
 4. Somente com autorização de publicação, ajustar o acompanhamento de branch na Vercel/Render e publicar. Preservar conexões e dados Neon; não executar reset/seed nem migrações reversas destrutivas.
 
 Nesta etapa houve somente documentação e registro dos testes já realizados. Não foram repetidos testes funcionais nem modificados código, dependências, quotas ou banco.
+
+## Proteção para a integração autorizada
+Antes do push/fast-forward autorizado em 29/11/2026, git.deploymentEnabled=false foi incluído em frontend/vercel.json para impedir deployments automáticos Git na Vercel. Root Directory permanece frontend; a feature é preservada e nenhum acompanhamento de branch dos serviços foi trocado. Render mantém Auto-Deploy Off. Novas publicações são manuais e exigem autorização.
