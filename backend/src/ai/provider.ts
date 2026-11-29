@@ -9,6 +9,7 @@ export type Tool = {
   };
 };
 export type Message = {
+  geminiParts?: unknown[];
   role: 'system' | 'user' | 'assistant' | 'tool';
   content: string;
   tool_name?: string;
@@ -17,6 +18,7 @@ export type Message = {
   }[];
 };
 export interface AIProvider {
+  readonly remote?: boolean;
   chat(messages: Message[], tools?: Tool[]): Promise<Message>;
   embed(texts: string[]): Promise<number[][]>;
   readonly embeddingModel: string;

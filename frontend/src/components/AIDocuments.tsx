@@ -1,6 +1,9 @@
+import { useAIConsent } from '../hooks/useAIConsent';
+import { AIConsent } from './AIConsent';
 import { useCallback, useEffect, useState } from 'react';
 import { apiRequest } from '../services/transactionsApi';
 export function AIDocuments() {
+  const consent = useAIConsent();
   const [rows, setRows] = useState<{ id: string; name: string }[]>([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
@@ -17,9 +20,11 @@ export function AIDocuments() {
   return (
     <section className="panel ai-chat">
       <h2>Documentos do assistente</h2>
+      <AIConsent {...consent} />
       <p>
         PDF textual, TXT ou Markdown. Até 1 MB e 50 mil caracteres. Os trechos
-        são enviados somente ao Ollama local. Limite: 200 trechos por conta.
+        são processados pelo provedor configurado, com autorização quando
+        remoto. Limite: 200 trechos por conta.
       </p>
       <label>
         Adicionar documento
@@ -43,7 +48,11 @@ export function AIDocuments() {
               await apiRequest(
                 '/ai/documents',
                 'POST',
-                { name: file.name, base64: btoa(data) },
+                {
+                  name: file.name,
+                  base64: btoa(data),
+                  remoteConsent: consent.consent,
+                },
                 undefined,
                 60000,
               );

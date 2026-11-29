@@ -10,10 +10,11 @@ import { z } from 'zod';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { identity } from '../routes/auth.js';
 import { AppError } from '../utils/AppError.js';
-import { OllamaProvider, type AIProvider, type Message } from './provider.js';
+import { type AIProvider, type Message } from './provider.js';
+import { createAIProvider, requireRemoteConsent } from './cloud.js';
 export function aiRoutes(
   db: PrismaClient,
-  provider: AIProvider = new OllamaProvider(),
+  provider: AIProvider = createAIProvider(),
 ) {
   const router = Router();
   const busy = new Set<string>();
@@ -28,6 +29,14 @@ export function aiRoutes(
           code: 'AI_RATE_LIMIT',
           message: 'Aguarde antes de consultar novamente.',
         },
+      },
+    }),
+  );
+  router.get('/status', (_req, res) =>
+    res.json({
+      data: {
+        remote: provider.remote === true,
+        embeddingModel: provider.embeddingModel,
       },
     }),
   );
@@ -90,6 +99,9 @@ export function aiRoutes(
     }),
   );
   router.post('/documents', async (req, res) => {
+    requireRemoteConsent(provider, req.body?.remoteConsent);
+    const documentBody = { ...req.body };
+    delete documentBody.remoteConsent;
     const owner = identity(res).user.id;
     if (uploading.has(owner) || uploading.size >= 4)
       throw new AppError(429, 'DOCUMENT_BUSY', 'Aguarde a extração anterior.');
@@ -97,7 +109,7 @@ export function aiRoutes(
     try {
       res
         .status(201)
-        .json({ data: await ingest(db, owner, provider, req.body) });
+        .json({ data: await ingest(db, owner, provider, documentBody) });
     } finally {
       uploading.delete(owner);
     }
@@ -118,9 +130,11 @@ export function aiRoutes(
       .object({
         message: z.string().trim().min(1).max(2000),
         conversationId: z.uuid().optional(),
+        remoteConsent: z.boolean().optional(),
       })
       .strict()
       .parse(req.body);
+    requireRemoteConsent(provider, input.remoteConsent);
     const userId = identity(res).user.id;
     if (busy.has(userId) || busy.size >= 4)
       throw new AppError(

@@ -1213,3 +1213,6 @@ textarea {
 .ai-message { padding:16px; border:1px solid #334155; border-radius:12px; overflow-wrap:anywhere; }
 .ai-message.assistant { border-left:3px solid #10b981; }
 .ai-message pre { overflow:auto; }
+
+.ai-remote-consent { display:block; padding:12px; margin:12px 0; }
+.ai-remote-consent input[type="checkbox"] { width:auto; margin-right:8px; }

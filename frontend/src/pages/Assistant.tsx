@@ -1,3 +1,5 @@
+import { useAIConsent } from '../hooks/useAIConsent';
+import { AIConsent } from '../components/AIConsent';
 import { AIConnections } from '../components/AIConnections';
 import { AIDocuments } from '../components/AIDocuments';
 import { useCallback, useEffect, useState } from 'react';
@@ -5,6 +7,7 @@ import Markdown from 'react-markdown';
 import { apiRequest } from '../services/transactionsApi';
 type ChatMessage = { role: string; content: string };
 export function Assistant() {
+  const consent = useAIConsent();
   const [conversations, setConversations] = useState<
     { id: string; title: string }[]
   >([]);
@@ -34,7 +37,7 @@ export function Assistant() {
       }>(
         '/ai/chat',
         'POST',
-        { message: text, conversationId: id },
+        { message: text, conversationId: id, remoteConsent: consent.consent },
         undefined,
         130000,
       );
@@ -56,6 +59,7 @@ export function Assistant() {
     <>
       <section className="panel ai-chat">
         <h1>Assistente IA</h1>
+        <AIConsent {...consent} />
         <p>
           Análises informativas com dados da sua conta. IA pode errar; confira
           as fontes. O modelo inicial é local e precisa ser configurado.
