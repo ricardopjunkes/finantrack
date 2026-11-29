@@ -1,0 +1,44 @@
+{
+  "verifiedAt": "2026-11-29T05:16:19.002Z",
+  "frontend": "https://finantrack-self.vercel.app",
+  "syntheticDataOnly": true,
+  "productionInference": true,
+  "checks": {
+    "remoteProvider": true,
+    "remoteConsentEnforced": true,
+    "realGeneration": true,
+    "functionCalling": true,
+    "financialAgentMultipleTools": true,
+    "pdfExtractionAndRealEmbeddings": true,
+    "documentFixtureRemoved": true,
+    "transactionFixtureRemoved": true,
+    "goalFixtureRemoved": true,
+    "categoryFixtureRemoved": true,
+    "sessionClosed": true,
+    "semanticRetrieval": true,
+    "ragAnswerFromPdf": true,
+    "documentSourceAttached": true,
+    "documentDeletion": true
+  },
+  "metrics": {
+    "generationMs": 4012,
+    "financialTools": [
+      "getFinancialSummary",
+      "getFinancialGoals"
+    ],
+    "agentMs": 3696
+  },
+  "success": true,
+  "notes": "Synthetic chat history remains in the dedicated test account. Financial fixtures and uploaded PDF removed when cleanup checks are true.",
+  "ragRetry": {
+    "attempt": 2,
+    "syntheticDataOnly": true,
+    "chatMs": 3538,
+    "pdfRagPassed": true,
+    "sourceAttached": true,
+    "documentRemoved": true,
+    "durationMs": 12533
+  },
+  "initialRagFailure": "503 CLOUD_UNAVAILABLE",
+  "completedAt": "2026-11-29T05:17:27.378Z"
+}

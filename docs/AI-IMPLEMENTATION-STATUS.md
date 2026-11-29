@@ -1,5 +1,8 @@
 # FinanTrack AI — estado real em 28/11/2026
 
+> Atualização final — 29/11/2026: produção publicada nas etapas autorizadas; seis migrations aplicadas na branch production sem reset/seed. Proxy, CORS, cadastro/login, finanças e Gemini/RAG passaram com dados sintéticos. O 503 inicial permanece como limitação sem diagnóstico; não foi implementado retry automático. n8n continua desativado em produção. [Estado consolidado e integração com main](ai/MAIN-INTEGRATION.md). Os registros abaixo preservam o histórico das etapas anteriores.
+
+
 Branch feature/ai-assistant. A implementação anterior foi preservada; esta etapa acrescentou validação pgvector/PDF/n8n e seleção local/nuvem. Não houve contratação, deploy, merge na main ou alteração do banco Neon de produção.
 
 ## Resultados executados

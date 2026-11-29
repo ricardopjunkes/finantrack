@@ -186,11 +186,11 @@ A auditoria histórica da base estava sem alertas de execução; a consulta atua
 
 ## Publicação e continuidade
 
-Para a primeira publicação gratuita, ainda não realizada, siga o [passo a passo manual](docs/FIRST-DEPLOY.md). Migrations não rodam automaticamente no start; n8n permanece fora do deploy.
+Frontend publicado em [finantrack-self.vercel.app](https://finantrack-self.vercel.app) e backend em [finantrack-api-z1so.onrender.com](https://finantrack-api-z1so.onrender.com), com Neon e Gemini Free Tier. Cadastro/login, finanças, ferramentas e RAG foram exercitados com dados sintéticos. Migrations não rodam no start; n8n permanece fora do deploy. Consulte [limitações conhecidas](docs/ai/KNOWN-LIMITATIONS.md) e [preparação da integração com main](docs/ai/MAIN-INTEGRATION.md). O [roteiro do primeiro deploy](docs/FIRST-DEPLOY.md) fica como referência histórica.
 
 `render.yaml` prepara o backend e `frontend/vercel.json` o fallback SPA. Execute o gerador de proxy com a URL real do Render antes de publicar. Os passos completos, configurações Neon e validação dos cookies em HTTPS estão em [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-Nenhum push/deploy foi realizado. Domínios, credenciais hospedadas e smoke test remoto dependem da sua autorização e das contas dos provedores. Até essa verificação, a conclusão refere-se aos fluxos implementados e testados localmente.
+A publicação foi realizada nas etapas autorizadas, e o proxy/CORS foi validado. A main ainda não recebeu merge. O primeiro RAG publicado retornou 503; uma repetição manual passou. Esse incidente permanece sem diagnóstico e sem retry automático implementado.
 
 Melhorias futuras: recuperação por email com integração configurada, importação explícita do legado, paginação/agrupamentos no servidor para bases maiores, limpeza programada de sessões expiradas e limiter compartilhado para múltiplas instâncias.
 

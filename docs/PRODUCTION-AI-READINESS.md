@@ -1,5 +1,8 @@
 # Preparação para produção — FinanTrack AI
 
+> Atualização final — 29/11/2026: produção publicada nas etapas autorizadas; seis migrations aplicadas na branch production sem reset/seed. Proxy, CORS, cadastro/login, finanças e Gemini/RAG passaram com dados sintéticos. O 503 inicial permanece como limitação sem diagnóstico; não foi implementado retry automático. n8n continua desativado em produção. [Estado consolidado e integração com main](ai/MAIN-INTEGRATION.md). Os registros abaixo preservam o histórico das etapas anteriores.
+
+
 Nenhum push, merge, deploy, contratação ou alteração do banco de produção foi executado. Os testes usaram dados sintéticos. O frontend/backend existentes e a topologia Vercel → Render → Neon foram preservados.
 
 ## Validações concluídas

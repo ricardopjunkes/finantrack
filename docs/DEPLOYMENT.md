@@ -1,8 +1,8 @@
 # Publicação do FinanTrack
 
-**Primeira publicação ainda não realizada:** siga o [roteiro manual atualizado](FIRST-DEPLOY.md), com Neon existente, Render Free, Vercel Hobby e Gemini Free Tier confirmado. Nenhuma URL Render/Vercel existe ainda.
+**Publicado e validado em 29/11/2026:** frontend https://finantrack-self.vercel.app e backend https://finantrack-api-z1so.onrender.com. Os passos abaixo descrevem a configuração e futuras publicações autorizadas; não recrie os serviços existentes. Consulte [limitações](ai/KNOWN-LIMITATIONS.md) e [integração com main](ai/MAIN-INTEGRATION.md).
 
-O projeto está preparado para revisão e publicação manual. Nenhum deploy ou push foi executado. Endereços reais e credenciais dependem das suas contas. O funcionamento remoto de HTTPS, cookies e serviços hospedados só poderá ser confirmado depois da publicação autorizada.
+A feature foi publicada nas etapas autorizadas e validada com contas/dados sintéticos, incluindo proxy, CORS, sessão, cookies Secure/HttpOnly, CSRF e Gemini. Credenciais permanecem privadas; merge e novas publicações continuam sujeitos a autorização.
 
 ## 1. Revisão local
 

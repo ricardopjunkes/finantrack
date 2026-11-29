@@ -1,6 +1,6 @@
 # Primeiro deploy gratuito — roteiro manual
 
-Estado: nada publicado. Projeto Neon finantrack e branch ai-test existentes. Gemini Free Tier confirmado pelo usuário. Não criamos serviços, fizemos push, merge ou deploy. Os botões **Create Web Service/Deploy** iniciam publicação: só avance quando decidir autorizar essa etapa.
+Referência histórica do primeiro deploy, agora concluído nas etapas autorizadas. Serviços existentes: https://finantrack-self.vercel.app e https://finantrack-api-z1so.onrender.com. Projeto Neon finantrack; migrations aplicadas na branch production, ai-test preservada para testes; Gemini Free Tier confirmado. Não repita criação de serviços nem reset do banco. Novos merges/deploys exigem autorização. Resultados e limites: [integração com main](ai/MAIN-INTEGRATION.md).
 
 ## 1. Revisar a versão que será publicada
 
