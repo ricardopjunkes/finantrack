@@ -190,6 +190,15 @@ export async function retrieve(
       'Vetor de consulta inválido.',
     );
   if (process.env.AI_VECTOR_MODE === 'pgvector') {
+    const installed = await db.$queryRaw<
+      { available: boolean }[]
+    >`SELECT EXISTS(SELECT 1 FROM pg_extension WHERE extname='vector') AS available`;
+    if (!installed[0]?.available)
+      throw new AppError(
+        503,
+        'VECTOR_UNAVAILABLE',
+        'pgvector não está habilitado neste banco. Use exact ou solicite a ativação administrativa da extensão.',
+      );
     const literal = '[' + vector.join(',') + ']';
     const rows = await db.$queryRaw<
       {

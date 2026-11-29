@@ -10,3 +10,6 @@ coverage/
 backend/.local-postgres/
 backend/src/generated/
 .vercel/
+
+integrations/n8n/.runtime/
+integrations/n8n/.local/

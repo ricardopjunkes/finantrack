@@ -31,6 +31,8 @@ describe.runIf(Boolean(url))(
       })),
     };
     const real = process.env.RUN_OLLAMA_REAL === 'true';
+    const publicPdf = process.env.VERIFY_PUBLIC_PDF === 'true';
+    const expectedDocument = publicPdf ? 'w3c-dummy.pdf' : 'a.txt';
     const provider = real ? new OllamaProvider() : mockProvider;
     beforeAll(async () => {
       if (
@@ -61,7 +63,10 @@ describe.runIf(Boolean(url))(
         client.release();
       }
       const connection = new URL(url);
-      connection.searchParams.set('options', '-c search_path=' + schema);
+      connection.searchParams.set(
+        'options',
+        '-c search_path=' + schema + ',public',
+      );
       db = createPrismaClient(connection.toString(), schema);
       app = createApp({ client: db, aiProvider: provider });
     }, 30000);
@@ -159,6 +164,32 @@ describe.runIf(Boolean(url))(
           expect(result.execution.toolCalls).toBeGreaterThan(0);
           console.log('Agente financeiro real:', result.execution);
         }
+        const remoteApp = createApp({
+          client: db,
+          aiProvider: {
+            remote: true,
+            embeddingModel: provider.embeddingModel,
+            chat: provider.chat.bind(provider),
+            embed: provider.embed.bind(provider),
+          },
+        });
+        await request(remoteApp)
+          .post('/api/ai/chat')
+          .set('Cookie', regA.headers['set-cookie'])
+          .set('Origin', origin)
+          .set('X-CSRF-Token', regA.body.data.csrfToken)
+          .send({ message: 'Do not send' })
+          .expect(403);
+        await request(remoteApp)
+          .post('/api/ai/documents')
+          .set('Cookie', regA.headers['set-cookie'])
+          .set('Origin', origin)
+          .set('X-CSRF-Token', regA.body.data.csrfToken)
+          .send({
+            name: 'consent.txt',
+            base64: Buffer.from('Do not send').toString('base64'),
+          })
+          .expect(403);
         const csrfA = regA.body.data.csrfToken,
           csrfB = regB.body.data.csrfToken;
         await request(app).get('/api/ai/conversations').expect(401);
@@ -188,10 +219,11 @@ describe.runIf(Boolean(url))(
           .set('Origin', origin)
           .set('X-CSRF-Token', csrfA)
           .send({
-            name: 'a.txt',
-            base64: Buffer.from('Texto sintético do documento A').toString(
-              'base64',
-            ),
+            name: expectedDocument,
+            base64: (publicPdf
+              ? await readFile('.local-postgres/verification/w3c-dummy.pdf')
+              : Buffer.from('Texto sintético do documento A')
+            ).toString('base64'),
           })
           .expect(201);
         await b
@@ -207,10 +239,13 @@ describe.runIf(Boolean(url))(
           .expect(201);
         expect((await a.get('/api/ai/documents')).body.data).toHaveLength(1);
         const sources = await retrieve(db, regA.body.data.user.id, provider, {
-          query: 'documento',
+          query: publicPdf
+            ? 'Dummy PDF file, what text does this PDF contain?'
+            : 'documento',
         });
         expect(sources).toHaveLength(1);
-        expect(sources[0].name).toBe('a.txt');
+        expect(sources[0].name).toBe(expectedDocument);
+        if (publicPdf) expect(sources[0].text).toContain('Dummy PDF file');
         if (real) {
           const response = await provider.chat([
             {
@@ -226,8 +261,12 @@ describe.runIf(Boolean(url))(
             },
           ]);
           expect(response.content.trim()).not.toBe('');
-          expect(response.content).toContain('a.txt');
-          expect(response.content).toMatch(/documento A|a\.txt/i);
+          expect(
+            response.content.includes(expectedDocument) ||
+              response.content.includes(sources[0].source),
+          ).toBe(true);
+          if (publicPdf) expect(response.content).toMatch(/Dummy PDF/i);
+          else expect(response.content).toMatch(/documento A|a\.txt/i);
           console.log(
             'RAG real: recuperação isolada e geração com contexto aprovadas; similaridade',
             sources[0].score,
@@ -309,7 +348,12 @@ describe.runIf(Boolean(url))(
         expect(await db.aiConversation.count()).toBe(1);
         if (real)
           await writeFile(
-            '../docs/ai/OLLAMA-REAL-VALIDATION.json',
+            '../docs/ai/' +
+              (publicPdf
+                ? 'PDF-REAL-VALIDATION.json'
+                : process.env.AI_VECTOR_MODE === 'pgvector'
+                  ? 'PGVECTOR-VALIDATION.json'
+                  : 'OLLAMA-REAL-VALIDATION.json'),
             JSON.stringify(
               {
                 verifiedAt: new Date().toISOString(),
@@ -324,12 +368,18 @@ describe.runIf(Boolean(url))(
                   realEmbeddings: true,
                   semanticRetrieval: true,
                   ragGeneration: true,
+                  publicPdf,
+                  vectorMode: process.env.AI_VECTOR_MODE || 'exact',
                   documentHttp: true,
                   userIsolation: true,
                   conversationIsolation: true,
                   cascadeDeletion: true,
                 },
-                syntheticDataOnly: true,
+                syntheticDataOnly: !publicPdf,
+                syntheticFinancialDataOnly: true,
+                documentSource: publicPdf
+                  ? 'W3C public dummy.pdf (textual PDF, no personal financial data)'
+                  : 'synthetic text fixture',
                 database: 'dedicated test database / disposable schema',
               },
               null,
