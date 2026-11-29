@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-11-29T01:07:32.244Z",
+  "verifiedAt": "2026-11-29T01:16:04.664Z",
   "branch": "ai-test",
   "branchIdentity": "connection supplied and branch explicitly confirmed by user",
   "extensionVersion": "0.8.7",
@@ -10,7 +10,9 @@
     "cosineOperator": true,
     "ownerFilter": true,
     "dimensionsFilter": true,
-    "transactionRolledBack": true
+    "transactionRolledBack": true,
+    "releaseMigrations": 6,
+    "existingSyntheticFinancialDataPreserved": true
   },
   "productionUnchanged": true
 }

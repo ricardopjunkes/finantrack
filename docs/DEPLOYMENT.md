@@ -1,5 +1,7 @@
 # Publicação do FinanTrack
 
+**Primeira publicação ainda não realizada:** siga o [roteiro manual atualizado](FIRST-DEPLOY.md), com Neon existente, Render Free, Vercel Hobby e Gemini Free Tier confirmado. Nenhuma URL Render/Vercel existe ainda.
+
 O projeto está preparado para revisão e publicação manual. Nenhum deploy ou push foi executado. Endereços reais e credenciais dependem das suas contas. O funcionamento remoto de HTTPS, cookies e serviços hospedados só poderá ser confirmado depois da publicação autorizada.
 
 ## 1. Revisão local
@@ -13,7 +15,7 @@ npm run lint --prefix frontend
 npm run build --prefix frontend
 ```
 
-Confira `.gitignore` antes de criar o repositório remoto. `.env`, `.local-postgres`, dependências, cliente Prisma gerado e `.vercel` não devem ser enviados. O repositório ainda não foi inicializado automaticamente com Git.
+Confira `.gitignore`: `.env`, `.local-postgres`, dependências, cliente Prisma gerado e `.vercel` não devem ser enviados. A branch local está versionada; publicação das alterações no GitHub exige autorização de push.
 
 ## 2. PostgreSQL no Neon
 
@@ -24,7 +26,7 @@ Crie um projeto/banco de desenvolvimento dedicado na sua conta. Não use dados p
 - Não configure `TEST_DATABASE_URL` com o banco da aplicação.
 - `SHADOW_DATABASE_URL` é apenas para desenvolvimento de migrations; não é necessário para `migrate deploy`.
 
-Use os parâmetros TLS fornecidos pelo provedor. O código não desabilita validação de certificados. Revise o SQL das três migrations antes de aplicar a um banco existente. Não use `migrate reset` em dados que deseja manter.
+Use os parâmetros TLS fornecidos pelo provedor. O código não desabilita validação de certificados. Revise o SQL das seis migrations e o histórico Prisma antes de aplicar a um banco existente. Não use `migrate reset` em dados que deseja manter.
 
 Não é necessário executar o seed de conta local em produção. O cadastro cria a conta e suas categorias iniciais, sem transações fictícias.
 
@@ -33,7 +35,7 @@ Não é necessário executar o seed de conta local em produção. O cadastro cri
 O `render.yaml` prepara um Web Service Node, raiz `backend`, sem deploy automático. Pode ser importado como Blueprint depois da sua autorização.
 
 - Build: `npm ci --include=dev && npm run build` (o compilador e a CLI Prisma são necessários mesmo com NODE_ENV=production).
-- Start: `npm run db:deploy && npm start`.
+- Start: `npm start`.
 - Saúde: `/api/health`.
 - `NODE_ENV=production`, `HOST=0.0.0.0` e porta fornecida pelo Render.
 - `TRUST_PROXY_HOPS=1` somente para a topologia com um proxy confiável do Render. Localmente permanece 0.
@@ -41,7 +43,7 @@ O `render.yaml` prepara um Web Service Node, raiz `backend`, sem deploy automát
 - `COOKIE_CROSS_SITE=false` para a estratégia de proxy da Vercel descrita abaixo.
 - Cadastre `DATABASE_URL` e `DIRECT_DATABASE_URL` como segredos.
 
-A migration na inicialização permite utilizar o modelo sem pre-deploy pago. Para equipes, prefira executar migrations em um job de release controlado, após revisão/backup, antes de iniciar as instâncias. O Prisma coordena migrations por lock; não execute migrations de desenvolvimento durante o start.
+As migrations foram retiradas da inicialização. Execute-as manualmente, após revisar histórico/backup e autorizar alterações no banco destino, antes de iniciar a versão que depende delas. O Prisma coordena migrations por lock; não use migrations de desenvolvimento nem reset no start. Esse processo não exige pre-deploy pago.
 
 O limiter é por IP e por processo, adequado ao serviço de uma instância deste template. Antes de escalar para múltiplas instâncias, use um armazenamento compartilhado de limites. Serviços que entram em suspensão podem levar mais que os 10 segundos do timeout do cliente para despertar; nesse caso a interface informa o timeout e permite tentar novamente.
 

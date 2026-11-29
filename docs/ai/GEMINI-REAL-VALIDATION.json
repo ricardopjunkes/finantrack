@@ -22,5 +22,6 @@
   "syntheticFinancialDataOnly": true,
   "documentSource": "synthetic text fixture",
   "database": "dedicated test database / disposable schema",
-  "billing": "No billing configuration changed; account tier not independently inspected"
+  "billing": "No billing configuration changed; account tier not independently inspected",
+  "freeTierConfirmedByUser": true
 }

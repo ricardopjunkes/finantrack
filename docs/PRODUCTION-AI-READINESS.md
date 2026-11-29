@@ -21,7 +21,7 @@ Nenhum push, merge, deploy, contratação ou alteração do banco de produção 
 
 ## Gates ainda abertos
 
-1. Conferir no Google AI Studio que o projeto da chave usa free tier, cotas e política de dados autorizados. Os modelos escolhidos têm free tier documentado, mas a API de geração não prova o estado de faturamento da conta. Não foi ativado billing nem usado grounding, caching pago ou fallback para modelo pago. O consentimento remoto continua obrigatório.
+1. Free Tier do Gemini confirmado pelo usuário. Manter esse projeto, suas cotas e consentimento remoto; não ativar billing, grounding/caching pago ou fallback para modelo pago.
 2. Autorizar separadamente publicação, configurações/SQL de produção e smoke tests hospedados. A validação de branch não substitui cookies/proxy/timeouts reais Vercel/Render.
 3. **Não publicar o runtime n8n atual.** npm audit da árvore local isolada 2.49.8 reportou 146 pacotes afetados (30 críticos, 70 altos, 44 moderados, 2 baixos; contagens incluem propagação transitiva, não 146 falhas independentes). O registro npm consultado também aponta 2.49.8 como latest. Não foi aplicado o downgrade incompatível sugerido automaticamente para 1.17.0 nem overrides amplos sem validação. É necessária revisão/correção upstream e revalidação antes de hospedá-lo. O wrapper local agora recusa NODE_ENV=production; esse bloqueio foi testado. Os workflows permanecem inativos, fora das dependências/deploy do FinanTrack.
 4. Antes de múltiplas instâncias, externalizar limiter/coordenação de concorrência e definir retenção/backup. Não são garantias globais na implementação atual.
@@ -31,3 +31,6 @@ Nenhum push, merge, deploy, contratação ou alteração do banco de produção 
 backend/.env continua ignorado pelo Git. A chave atual foi procurada nos arquivos versionados e bundles do frontend sem ocorrência. Nunca foi impressa. Conexões são lidas diretamente do ambiente; testes Neon não imprimem URL, senha ou corpo bruto de erro. .env.example contém somente exemplos/valores vazios de segredo. Não inclua logs locais, environment.json ou credenciais n8n em exportações.
 
 Referências: [Gemini free tier](https://aistudio.google.com/docs/pricing#gemini-3.1-flash-lite), [correção Effect](https://github.com/advisories/GHSA-7589-6fvf-x4pw), [Neon pgvector](https://neon.com/docs/extensions/pgvector).
+
+## Primeiro deploy ainda não iniciado
+Não existem URLs Render/Vercel. Siga docs/FIRST-DEPLOY.md. Render foi preparado com start npm start, sem migrations automáticas; configuração de IA permanece desabilitada até liberação manual. O dry-run n8n sugere 2.50.3 (tags beta/rc/next), enquanto stable/latest é 2.49.8; houve conflitos de peers. Nenhuma atualização desse runtime foi aplicada, e seu bloqueio de produção foi mantido.

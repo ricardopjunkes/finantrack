@@ -1,7 +1,8 @@
 import 'dotenv/config';
 import pg from 'pg';
 import assert from 'node:assert/strict';
-import { writeFile } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 const value = process.env.NEON_TEST_DATABASE_URL;
 if (!value)
   throw new Error(
@@ -43,6 +44,37 @@ try {
   const extension = await client.query(
     "SELECT extversion FROM pg_extension WHERE extname='vector'",
   );
+  // Rehearse the release SQL against synthetic existing financial data, never public tables.
+  const schema = 'release_test_' + randomUUID().replaceAll('-', '');
+  await client.query(`CREATE SCHEMA "${schema}"`);
+  await client.query(`SET LOCAL search_path TO "${schema}",public`);
+  const migrations = (await readdir('prisma/migrations'))
+    .filter((n) => n !== 'migration_lock.toml')
+    .sort();
+  for (const migration of migrations) {
+    const sql = (
+      await readFile(
+        'prisma/migrations/' + migration + '/migration.sql',
+        'utf8',
+      )
+    ).replace('CREATE SCHEMA IF NOT EXISTS "public";', '');
+    await client.query(sql);
+    if (migration === '202611050003_finance') {
+      await client.query(
+        `INSERT INTO users(id,name,email,"updatedAt") VALUES('00000000-0000-4000-8000-000000000001','Synthetic release','release@test.invalid',CURRENT_TIMESTAMP)`,
+      );
+      await client.query(
+        "INSERT INTO categories(id,name,type,\"userId\") VALUES('00000000-0000-4000-8000-000000000002','Fixture','expense','00000000-0000-4000-8000-000000000001')",
+      );
+      await client.query(
+        `INSERT INTO transactions(id,type,amount,description,date,"userId","categoryId","updatedAt") VALUES('00000000-0000-4000-8000-000000000003','expense',12.34,'Preserve fixture','2026-01-12','00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002',CURRENT_TIMESTAMP)`,
+      );
+    }
+  }
+  const preserved = await client.query(
+    'SELECT count(*)::int AS count,sum(amount)::text AS amount FROM transactions',
+  );
+  assert.deepEqual(preserved.rows[0], { count: 1, amount: '12.34' });
   // Match the application's Float[] -> vector path; no application rows touched.
   await client.query(
     'CREATE TEMP TABLE ai_vector_validation(owner text, embedding double precision[]) ON COMMIT DROP',
@@ -74,6 +106,8 @@ try {
       ownerFilter: true,
       dimensionsFilter: true,
       transactionRolledBack: true,
+      releaseMigrations: migrations.length,
+      existingSyntheticFinancialDataPreserved: true,
     },
     productionUnchanged: true,
   };

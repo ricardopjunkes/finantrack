@@ -186,6 +186,8 @@ A auditoria histórica da base estava sem alertas de execução; a consulta atua
 
 ## Publicação e continuidade
 
+Para a primeira publicação gratuita, ainda não realizada, siga o [passo a passo manual](docs/FIRST-DEPLOY.md). Migrations não rodam automaticamente no start; n8n permanece fora do deploy.
+
 `render.yaml` prepara o backend e `frontend/vercel.json` o fallback SPA. Execute o gerador de proxy com a URL real do Render antes de publicar. Os passos completos, configurações Neon e validação dos cookies em HTTPS estão em [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 Nenhum push/deploy foi realizado. Domínios, credenciais hospedadas e smoke test remoto dependem da sua autorização e das contas dos provedores. Até essa verificação, a conclusão refere-se aos fluxos implementados e testados localmente.

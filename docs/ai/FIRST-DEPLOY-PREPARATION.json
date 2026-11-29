@@ -1,0 +1,51 @@
+{
+  "checkedAt": "2026-11-29T01:18:59.293Z",
+  "geminiFreeTierConfirmedByUser": true,
+  "publicationStarted": false,
+  "productionDatabaseChanged": false,
+  "n8n": {
+    "installed": "2.49.8",
+    "stable": "2.49.8",
+    "dryRunCandidate": "2.50.3",
+    "candidateTags": [
+      "beta",
+      "rc",
+      "next"
+    ],
+    "dryRunChanges": {
+      "added": 29,
+      "removed": 95,
+      "changed": 63
+    },
+    "peerConflicts": true,
+    "updateApplied": false,
+    "productionEnabled": false,
+    "reason": "No validated stable remediation; prerelease/peer-conflicting update not applied"
+  },
+  "render": {
+    "plan": "free",
+    "automaticDeploy": false,
+    "start": "npm start",
+    "automaticMigrations": false,
+    "aiInitiallyEnabled": false
+  },
+  "vercel": {
+    "plan": "Hobby",
+    "actualOrigin": null,
+    "apiOrigin": null,
+    "proxyGeneratorTests": 2
+  },
+  "neon": {
+    "project": "finantrack",
+    "validatedBranch": "ai-test",
+    "migrationRehearsal": true,
+    "rollback": true,
+    "existingSyntheticFinancialDataPreserved": true
+  },
+  "remaining": [
+    "authorization for push and first deployment",
+    "destination database history/backup review before any approved migrations",
+    "actual Render and Vercel URLs to finalize proxy/CORS",
+    "hosted smoke tests after authorized deployment"
+  ]
+}

@@ -28,7 +28,7 @@ O n8n foi executado com Manual Trigger em cópias de validação. Não foi demon
 ## Pendências reais
 
 - Neon ai-test concluído: pgvector 0.8.7, TLS, filtros de conta/dimensão e cosseno aprovados com rollback. Produção continua sem alteração; qualquer ativação nela exige autorização.
-- Gemini real concluído com dados sintéticos. Antes de publicar, confirmar no painel Google o free tier/faturamento da conta e condições de dados; não houve ativação de billing nem contratação.
+- Gemini real concluído com dados sintéticos; Free Tier confirmado pelo usuário. Não houve ativação de billing nem contratação. Manter cotas e consentimento remoto.
 - n8n pessoal: criar a conta local pelo editor, salvar um token revogável do usuário no cofre, ajustar URL e decidir se/quando ativar os quatro agendamentos.
 - Produção: deploy e smoke tests Vercel/Render/Neon dependem de autorização. Limiter/concorrência compartilhados e política de retenção continuam melhorias para múltiplas instâncias.
 - Dependências FinanTrack corrigidas: npm audit completo retornou zero alertas no backend/frontend. Runtime n8n isolado tem alertas altos/críticos e permanece bloqueado para produção.
